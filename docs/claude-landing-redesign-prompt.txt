@@ -1,0 +1,58 @@
+Redesign and implement the public PsyClick landing page in D:\psyclick-repo\psyclick-app. Start by opening http://localhost:3100/ and http://localhost:3100/#app in a fresh browser. Work through implementation and visual QA in this repo. The audience is a Philippine clinic evaluating a Windows clinical decision-support app, plus thesis reviewers who want to inspect the method and evidence.
+
+Creative direction
+
+Tell one supervised session from the first keystroke to the clinician’s next decision. The memorable image is already here. Someone types “It worked out fine.” The words look ordinary. The timing trace shows where they paused. Keep that same illustrative session recognizable as the page moves from task, to baseline comparison, to report, to clinician worklist. The visitor should be able to point to what the system measured, how it interpreted the measurements together, what the clinician sees, and how strong the study evidence is. Earn the sense of discovery through the demonstration. Keep marketing adjectives out of the copy.
+
+Work with the tools in my Claude Code environment
+
+Check which plugins, skills and MCP tools are callable in this session. My Claude settings enable frontend-design, impeccable, ui-ux-pro-max, ui-designer, frontend-excellence and code-review. Local skills include motion and style-sampling. Use frontend-design for the composition, motion or style-sampling where helpful for the reference study, impeccable for a final visual/accessibility critique, and code-review for regressions. Select the tools that contribute to this design. Use a connected browser tool if available, otherwise use local Playwright and Chrome. No plugin installation, Figma document, external publishing or generated patient imagery is needed.
+
+Read PRODUCT.md, DESIGN.md, app/page.tsx, components/landing.tsx, components/intro-takeover.tsx, components/guide-flow.tsx, components/try-rhythm.tsx, components/download-hub.tsx, components/trust-team.tsx and lib/landing-data.ts. Inspect the active styles through app/studio.css, which loads after trailer.css. Use the running page to resolve discrepancies between the design notes and the current appearance. Preserve existing work in the tree.
+
+Reference study
+
+Open these five pages. For each, look for one interaction or composition decision you can translate into PsyClick. These are the specific design questions I want you to answer.
+
+• Shivam Kumar — https://www.wallofportfolios.in/portfolios/shivam-kumar/ — Follow the linked portfolio if available. How can the maker’s identity come through in a few deliberate details? Use that lesson in ByteMe’s closing credits.
+• Duo Case — https://www.duocase.lol/?ref=onepagelove — Its “scroll to open” hinge gives scrolling a physical purpose. Give PsyClick an equally legible transformation when the typed line resolves into timing marks.
+• Grilled Pixels — https://www.grilledpixels.com/ecommerce/?ref=onepagelove — Study a whole scroll sequence in both directions. Watch when depth changes, when a frame settles, how long the visitor can read, and how the next chapter inherits the composition. Use it as the principal motion reference.
+• DialKit — https://www.dialkit.dev/?ref=onepagelove — Apply the immediacy of a control and its visible result to the existing rhythm demo. A visitor should understand what changed after a single interaction.
+• ScreenTune — https://screentune.app/?ref=onepagelove — Borrow its way of directing attention to the exact part of a product screen that explains a feature. Crop close enough to read a task, measurement or report label at actual viewport size.
+
+Keep PsyClick’s own palette, logo, type and product UI. Translate behaviors from the references. Skip their copy, assets, commerce conventions and visual branding.
+
+Build this reading order
+
+1. Opening. Keep the bright studio hero, familiar teal-to-periwinkle accent and clear “Download for Windows” action. Give “Follow a session” a visible target. Bring the illustrative sentence and a small readable trace into the first composition so a visitor gets the premise before scrolling. Fold the current full-screen takeover into the story, with optional replay. Direct visits to #app, #evidence and #download should immediately show their requested content. Replace any headline that implies the app can tell what someone secretly thinks.
+
+2. Establish a baseline. Open the session with consent and the keyboard and mouse warm-ups. Use a real task frame and show the personal baseline taking shape. One line should explain why this matters: knowing someone’s usual timing gives later changes a reference. Introduce the separate healthy-adult reference only when it enters the analysis.
+
+3. Capture a response. Show where PHQ-9, GAD-7 and the twelve written emotional prompts fit. Follow one illustrative response. As the visitor scrolls, align each keystroke with its timing mark, hold briefly at the visible gap, then introduce cursor movement as a second signal. Distinguish key hold time from the interval between keys in plain language. PsyClick analyzes timing and movement. A single pause does not establish a clinical finding. Keep the optional typing demo local and optional, show an immediate timing-only result, and let people continue without typing.
+
+4. Explain the computation. Preserve the eight-step algorithm stepper and its order from lib/landing-data.ts. Reuse the trace: show what changes during smoothing, which features are extracted, where baseline and reference comparisons enter, and how the indices and rules contribute to a review flag. Give each step one visual change, a plain-language caption, and technical detail available on demand. Keep the eight steps accessible by scroll, click and keyboard. Keep the existing About and role scroll holds concise and purposeful.
+
+5. Return the result to a person. Settle the session into the real Assessment report UI. Highlight one finding, show the relevant comparison, then pull back to reveal the corresponding worklist row at #app. Introduce the dashboard here so the visitor knows where that row came from. Show what a clinician can review or do next. Preserve the documented priority of a PHQ-9 self-harm response. Use clearly marked illustrative data, consistent across every frame. Keep secondary role guidance accessible without restarting the session narrative.
+
+6. Give the evidence a chapter of its own. Lead with “15 of 15 clinical sessions matched the attending clinician’s judgment.” Pair it immediately with “Small clinical sample; larger studies are needed.” A simple 15-mark graphic can make the denominator visible. Then present the other study results as distinct questions with a measure, method and limitation. Use the repo’s thesis figures and verify against the manuscript if present:
+
+   • Clinical agreement: κ = 1.00 across those 15 sessions. Describe concordance precisely. Avoid generalizing it as diagnostic accuracy.
+   • Reference population: 105 normative participants aged 18–64. The healthy reference group comprised 71 adults. Make the subset relationship visible.
+   • Software quality: five software engineering professionals rated quality 4.64/5 using ISO/IEC 25010. Keep this separate from clinical performance and certification.
+   • Hardware: device normalization reduced timing variance by 89.4–90.1% across four tested setups. Name the quantity and the test scope beside the number.
+
+   Label the source as the PsyClick thesis study. Link a public paper or manuscript only if a genuine shareable source is present. Keep every limitation readable on a phone. Use stable numbers that readers can inspect immediately.
+
+7. Make the installation path explicit. Give the header, hero and closing chapter a consistent “Download for Windows” action. If an anchor only scrolls to install instructions, label that action accordingly. Use one canonical installer URL from components/download-hub.tsx. The current Drive page is https://drive.google.com/file/d/1QnQB82jyHkmiTClwGfXqP6NFxmm81YvH/view?usp=drive_link and its title is “PsyClick Clinical Edition Setup.exe”; reconcile the filename shown in the UI with the actual release. Identify the Google Drive handoff. Keep Windows 10+, keyboard and mouse, offline operation and clinic/research authorization visible near the download. Preserve useful installation help.
+
+8. Close with the people who made it. Make the ByteMe thesis group and footer one composed ending. Use the genuine portraits and exact roles from TEAM_MEMBERS for Jon Añonuevo, Denise Ballano, Lana Huertas and Judea Tablate. Credit the BS Computer Science (Software Engineering) program at FEU Institute of Technology and thesis adviser Mr. Justine Jude C. Pura. Keep faces equally prominent, names legible, and existing public contact links usable on touch and keyboard. Move the FAQ before this ending or make it compact so it does not interrupt the credits.
+
+   End on deep teal. Echo the opening timing marks across the top edge, then let them settle into a quiet line above the oversized PsyClick wordmark. Place evidence, download, team contact and back-to-top links where a reader can find them immediately. Retain a readable clinical decision-support statement and ByteMe attribution. On phones, stack the portraits and links deliberately and fit the endmark to the viewport.
+
+Motion and implementation
+
+Use the existing Next.js, Framer Motion, Lenis, visual assets and product components. Unify the app frame, active highlight and chapter spacing. Favor one sticky product surface on desktop with short adjacent reading beats. Keep a settled interval in each state so small UI details can be read. Scrolling backward should reconstruct the previous state. Let a visitor jump directly to the report, evidence or download and leave any pinned sequence normally. Limit blur and perspective to transitions. Keep body copy and measured values sharp and high-contrast. On phones use closer crops and normal stacked reading flow where sticky scenes become cramped. Reduced motion should give a complete static sequence with the same information and working controls.
+
+Verification and delivery
+
+Capture before/after views at 1440×900 and 390×844. Test fresh entry at / and /#app, then #evidence and #download. Scroll the main sequence forward and backward, try the rhythm demo, inspect a report detail, tab through chapter controls, check the installer destination, and repeat with reduced motion. Check at least one intermediate scroll position per pinned sequence for occluded text, blank space, jank and unreadable scale. Fix failures and run the repo’s available type/build checks. Deliver the implemented page with a short summary, screenshots and any verification limits. Keep the work local.

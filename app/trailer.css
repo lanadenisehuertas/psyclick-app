@@ -154,13 +154,11 @@
     0 30px 60px -24px rgba(0, 0, 0, 0.6),
     0 0 60px -20px rgba(112, 232, 192, 0.5);
 }
+/* the facts sit under the actions and leave with the headline, so the
+   rising window never covers them */
 .sx-hero-facts {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 24px;
   justify-content: center;
-  margin: 0;
+  margin: 28px 0 0;
   padding: 0;
   border: 0;
   color: rgba(255, 255, 255, 0.6);
@@ -178,7 +176,34 @@
 .about .statement * {
   color: #fff;
 }
+.about-foot {
+  border-top-color: rgba(255, 255, 255, 0.14);
+}
+.about-byline p {
+  color: var(--on-night, #cfe3e7);
+  opacity: 0.8;
+}
+.about-links a {
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  color: #fff;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.4);
+  text-underline-offset: 6px;
+  transition: text-decoration-color 0.2s;
+}
+.about-links a:hover {
+  background: none;
+  color: #fff;
+  text-decoration-color: #fff;
+}
+.about-links {
+  gap: 4px 28px;
+}
 .flow {
+  margin: 0;
   background:
     radial-gradient(45% 50% at 85% 10%, var(--glow-cyan), transparent 70%),
     radial-gradient(40% 45% at 5% 90%, var(--glow-mint), transparent 70%),
@@ -213,6 +238,21 @@
     radial-gradient(60% 55% at 75% 40%, rgba(104, 216, 232, 0.28), transparent 70%),
     radial-gradient(45% 45% at 0% 0%, var(--glow-mint), transparent 70%),
     var(--night) !important;
+}
+
+/* requirements as a plain facts row, not chips */
+.hub-reqs {
+  gap: 10px 28px;
+}
+.hub-reqs li {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: rgba(255, 255, 255, 0.75);
+}
+.hub-reqs li svg {
+  color: #68d8e8;
 }
 
 /* ── Rhythm bars: night drapes with lit tips ── */
@@ -387,6 +427,10 @@
   .sx-hero-copy {
     top: 92px;
   }
+  /* "PsyClick catches what" holds one line on a phone instead of orphaning "what" */
+  .sx-hero h1 {
+    font-size: 9vw;
+  }
   .sx-hero-actions {
     flex-direction: column;
     gap: 4px;
@@ -415,4 +459,183 @@
 }
 .sx-hero .hd {
   aspect-ratio: auto;
+}
+
+/* ── Hero device: a rendered laptop with the live app on its screen ── */
+/* The render frame is wider than the laptop (room for the camera move), so the
+   stage overhangs the viewport, centred; the sticky shot clips it */
+.sx-hero-stage {
+  --lx-w: min(1500px, 118vw);
+  left: 50%;
+  right: auto;
+  width: var(--lx-w);
+  margin-left: calc(var(--lx-w) / -2);
+  transform-origin: 50% 30%;
+}
+@media (max-width: 640px) {
+  .sx-hero-stage {
+    --lx-w: 210vw;
+  }
+}
+.lx {
+  position: relative;
+  width: 100%;
+}
+.lx-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.lx-screen {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 2px;
+  opacity: 0;
+  transition: opacity 0.5s var(--ease, ease);
+}
+.lx-screen.is-on {
+  opacity: 1;
+}
+.lx-display {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+/* the task window runs maximised on the laptop */
+.lx-display .hd-window {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border-radius: 0;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  background: #f7fbfb;
+}
+.lx-display .hd-bar {
+  padding: 12px 20px;
+  font-size: 14px;
+  background: #fff;
+}
+.lx-display .hd-body {
+  flex: 1;
+  width: 640px;
+  margin: 0 auto;
+  padding: 56px 0 0;
+}
+.lx-display .hd-body > small {
+  font-size: 12px;
+}
+.lx-display .hd-q {
+  margin: 10px 0 18px;
+  font-size: 26px;
+  letter-spacing: -0.01em;
+}
+.lx-display .hd-input {
+  min-height: 72px;
+  padding: 16px 18px;
+  font-size: 19px;
+  background: #fff;
+}
+.lx-display .hd-spikes {
+  height: 64px;
+  margin-top: 22px;
+}
+.lx-display .hd-foot {
+  margin-top: 18px;
+}
+.lx-report {
+  position: absolute;
+  right: 4%;
+  bottom: 18%;
+  width: min(300px, 30%);
+}
+.lx-report .hd-report {
+  position: static;
+  width: 100%;
+  box-shadow:
+    0 30px 60px -24px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+@media (max-width: 640px) {
+  .lx-report {
+    display: none;
+  }
+}
+
+/* ── Showcase device: the live dashboard on a rendered clinic monitor ── */
+.app-show .lab-frame::before {
+  display: none;
+}
+.ds-stage.mx {
+  padding: 8px 0 0;
+}
+.mx-device {
+  position: relative;
+  width: min(100%, 860px);
+  margin: 0 auto;
+}
+/* soft contact shadow under the foot; the render has no floor */
+.mx-shadow {
+  position: absolute;
+  height: 7%;
+  translate: 0 -55%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(3, 22, 27, 0.34), rgba(3, 22, 27, 0.12) 55%, transparent);
+  filter: blur(6px);
+  pointer-events: none;
+}
+.mx-img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.mx-screen {
+  position: absolute;
+  overflow: hidden;
+  background: #0a1e24;
+}
+.mx-display {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+/* the dashboard runs maximised: no window chrome, no tilt of its own */
+.mx-display .dash-perspective {
+  perspective: none;
+  height: 100%;
+}
+.mx-display .dash {
+  height: 100%;
+  transform: none !important;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.mx-display .dash-titlebar span {
+  display: none;
+}
+.mx-display .dash-titlebar em {
+  margin-left: 0;
+}
+.mx-display .dash-body {
+  height: calc(100% - 36px);
+  min-height: 0;
+}
+.mx-display .pd-main {
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.mx .ds-flag {
+  left: max(0px, calc(50% - 700px));
+  top: 66%;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .app-show .lab-frame {
+      animation-name: sx-rise;
+    }
+  }
 }

@@ -163,6 +163,19 @@ The trailer layer lives in `app/trailer.css`, loaded after `app/system.css` and 
 
 **Known gaps (deferred, not part of the system):** the page still runs 13 sections plus footer against a target of about 9; the app mocks do not yet share one frame language; the legacy `app/landing.css` under the system layer still carries off-scale radii, many shadow rules and uppercase labels; Safari does not yet run the CSS scroll reveals.
 
+## Story Layer (2026-11-29)
+
+The page now tells one illustrative session (client C-002) from the first keystroke to the clinician's next decision. It lives in `app/story.css`, loaded after `app/studio.css`, and the shared sample data in `lib/session-sample.ts`. Every frame that shows the session reads from that file: the hero trace, the laptop screen, the capture scene, the algorithm visuals, the replayable opening, the report (T² 69.7 against the healthy 95th percentile of 59.1, 99th 86.5, so 1.18×) and the worklist row.
+
+Reading order: studio-light opening with the sample answer and its trace → About hold → baseline (session flow, with a baseline chip during the warm-ups) → capture scene (typed line resolves into timing marks, holds at the 0.90 s gap, separates hold time from interval, adds the cursor lane, ends on "one pause is not a finding") → what is recorded → optional typing demo → eight-step algorithm (one visual change per step, technical detail in a `<details>`) → report → worklist at `#app` → roles → evidence → download → compact FAQ → closing credits.
+
+- **Opening.** Bright studio sweep, ink type, the Blender studio laptop scrubbed by scroll. "Follow a session" goes to `#guide`. The full-screen takeover plays only from "Replay the opening"; it never blocks a direct visit.
+- **Installer.** One record in `lib/installer.ts` (Google Drive, "PsyClick Clinical Edition Setup.exe"). Header, hero, download chapter and credits all say "Download for Windows" and open that link; the anchor to the chapter is labelled "Install steps".
+- **Evidence.** Leads with "15 of 15 clinical sessions matched the attending clinician's judgment" and its limit, a 15-mark graphic, then four question cards (measure, method, limit). The 71-of-105 card draws the subset.
+- **Closing credits.** Deep teal (#06343d). Timing marks hang from the top edge and settle into a quiet line above the wordmark. Four equal portraits; each name carries its own small timing strip, drawn from its letters.
+- **Hash entry.** `HashEntry` re-lands `#app`, `#evidence` and `#download` after hydration, since pinned sections change the page height.
+- **Reduced motion.** Components that branch on reduced motion read it after mount, so server and client render the same first frame. The capture scene shows its final state with every caption listed.
+
 ## Colors
 
 Near-black teal and bright cool paper, lit by the logo's mint-to-periwinkle sweep, with amber held back for flags.
@@ -226,7 +239,7 @@ Near-black teal and bright cool paper, lit by the logo's mint-to-periwinkle swee
 
 Content sits in a 1200px wrap inside a fluid gutter of clamp(20px, 4vw, 56px). Sections breathe at clamp(80px, 9vw, 128px).
 
-The hero is a 230vh section with a 100svh sticky stage. The copy block is centred near the top (`top: clamp(96px, 15vh, 160px)`). The app window starts at 72vh, below the fold edge, and travels up to the centre. The facts row sits at the stage's foot and fades with the headline. On phones the section is 200vh, the actions stack and the facts row hides.
+The hero is a 230vh section with a 100svh sticky stage. The copy block is centred near the top (`top: clamp(96px, 15vh, 160px)`). The app window starts at 72vh, below the fold edge, and travels up to the centre. The facts row sits under the actions inside the copy block, so it leaves with the headline and the rising window never covers it. On phones the section is 200vh, the headline drops to 9vw so "PsyClick catches what" holds one line, the actions stack and the facts row hides.
 
 About runs full-bleed on night using a 100vmax box-shadow and a matching `clip-path` so its glow reaches the viewport edges. The Evidence section is a real table (result, measure, method, limit) that collapses to stacked rows under 640px.
 
@@ -276,7 +289,10 @@ The Rhythm field is the recurring silhouette: 84 flat-topped bars at 2px gaps, h
 - **Primary (paper):** teal with white text; hovers to night.
 - **On night:** white with night text; the hero, nav, download and footer action.
 - **Ghost:** transparent with a hairline border; hovers to white.
-- **Text link on night:** white, underlined at 40% white, 6px offset; solid on hover.
+- **Text link on night:** white, underlined at 40% white, 6px offset; solid on hover. Also used for the About links.
+
+### Facts rows
+Short requirement or fact lists (hero facts, Download requirements) are plain rows: text at 60 to 75% white, an optional cyan icon, no pill, border or fill.
 - **Focus:** 2px outline, 3px offset, on every focusable element.
 
 ### Navigation

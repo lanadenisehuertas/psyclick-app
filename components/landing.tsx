@@ -18,6 +18,7 @@ import {
   Menu,
   MousePointer2,
   Plus,
+  RotateCcw,
   Shield,
   ShieldCheck,
   UserCheck,
@@ -37,7 +38,7 @@ import {
   type MotionValue,
   type TargetAndTransition,
 } from 'framer-motion'
-import { ReactLenis } from 'lenis/react'
+import { ReactLenis, useLenis } from 'lenis/react'
 import type React from 'react'
 import { Suspense, useCallback, useEffect, useRef, useState, useTransition } from 'react'
 
@@ -54,19 +55,21 @@ import {
 import DownloadHub from '@/components/download-hub'
 import GuideFlow from '@/components/guide-flow'
 import TryRhythm from '@/components/try-rhythm'
-import { Team } from '@/components/trust-team'
 import IntroTakeover from '@/components/intro-takeover'
 
-import HeroDemo from '@/components/hero-demo'
+import LaptopHero from '@/components/laptop-hero'
+import CaptureScene from '@/components/capture-scene'
+import AlgoVisual from '@/components/algo-visual'
+import { INSTALLER } from '@/lib/installer'
+import { ANSWER, DWELL, PAUSE_INDEX, keyX } from '@/lib/session-sample'
 
 const NAV = [
-  { href: '#app', label: 'The app' },
-  { href: '#guide', label: 'How it works' },
-  { href: '#algorithm', label: 'Algorithm' },
-  { href: '#report', label: 'The report' },
-  { href: '#for-clinicians', label: 'For clinics' },
+  { href: '#guide', label: 'A session' },
+  { href: '#algorithm', label: 'Method' },
+  { href: '#report', label: 'Report' },
+  { href: '#app', label: 'Dashboard' },
   { href: '#evidence', label: 'Evidence' },
-  { href: '#faq', label: 'FAQ' },
+  { href: '#download', label: 'Install' },
 ]
 
 const ALGO_ICONS = [Activity, MousePointer2, BarChart3, Database, Brain, HeartPulse, ShieldCheck, Users]
@@ -139,8 +142,8 @@ function Nav() {
           ))}
         </div>
         <div className="nav-end">
-          <a className="btn btn-ink btn-sm" href="#download">
-            Download
+          <a className="btn btn-ink btn-sm" href={INSTALLER.href} target="_blank" rel="noopener noreferrer" title={`${INSTALLER.file} on ${INSTALLER.host}`}>
+            <Download size={15} /> Download<span className="nav-dl-long"> for Windows</span>
           </a>
           <button
             className="nav-toggle"
@@ -166,8 +169,8 @@ function Nav() {
                 {l.label}
               </a>
             ))}
-            <a className="btn btn-ink" href="#download" onClick={() => setOpen(false)}>
-              <Download size={16} /> Download PsyClick
+            <a className="btn btn-ink" href={INSTALLER.href} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}>
+              <Download size={16} /> Download for Windows
             </a>
           </motion.div>
         )}
@@ -176,36 +179,85 @@ function Nav() {
   )
 }
 
-function Hero({ play }: { play: boolean }) {
+/* The premise in one small figure: the sample answer, its timing marks and
+   the gap, readable before any scrolling. */
+const HT_W = 520
+const HT_X = keyX(HT_W, 14)
+function HeroTrace() {
+  const F = PAUSE_INDEX
+  return (
+    <figure className="ht">
+      <svg viewBox={`0 0 ${HT_W} 92`} role="img" aria-label="Illustrative trace of the typed answer “It worked out fine.”: even timing marks, then a 0.90 second gap before “fine”.">
+        <rect className="ht-gap" x={HT_X[F - 1] + 4} y="8" width={HT_X[F] - HT_X[F - 1] - 8} height="62" rx="7" />
+        <text className="ht-gap-t mono" x={(HT_X[F - 1] + HT_X[F]) / 2} y="26">
+          0.90 s
+        </text>
+        <line className="ht-base" x1="6" x2={HT_W - 6} y1="70" y2="70" />
+        {HT_X.map((x, i) => (
+          <line key={i} className={`ht-mark${i === F ? ' amber' : ''}`} x1={x} x2={x} y1="70" y2={70 - DWELL[i] * 0.42} style={{ animationDelay: `${0.5 + i * 0.05 + (i >= F ? 0.35 : 0)}s` }} />
+        ))}
+        {ANSWER.split('').map((ch, i) => (
+          <text key={i} className={`ht-ch mono${i === F ? ' amber' : ''}`} x={HT_X[i]} y="88">
+            {ch}
+          </text>
+        ))}
+      </svg>
+      <figcaption>“It worked out fine.” <span className="mono">Illustrative answer to “Describe a decision you doubted.”</span></figcaption>
+    </figure>
+  )
+}
+
+function Hero({ play, onReplay }: { play: boolean; onReplay: () => void }) {
   const ref = useRef<HTMLElement>(null)
-  const reduce = useReducedMotion()
+  // read after mount so server and client render the same first frame
+  const prefersReduced = useReducedMotion()
+  const [reduce, setReduce] = useState(false)
+  useEffect(() => setReduce(!!prefersReduced), [prefersReduced])
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start start', 'end end'] })
-  // The trailer shot: the headline lifts away while the app window rises and
-  // tilts flat into the middle of the screen, over a slow pull-back of the room.
+  // The opening shot: the headline lifts away while the laptop rises to the
+  // middle of the screen, moves closer and opens (LaptopHero scrubs its frames).
   const copyY = useTransform(p, [0, 0.55], ['0vh', '-14vh'])
   const copyO = useTransform(p, [0.05, 0.45], [1, 0])
   const copyBlur = useTransform(p, [0.05, 0.45], ['blur(0px)', 'blur(10px)'])
-  const stageY = useTransform(p, [0, 0.7], ['0vh', '-46vh'])
-  const stageRot = useTransform(p, [0, 0.7], [26, 0])
-  const stageScale = useTransform(p, [0, 0.7], [0.84, 1.08])
-  const mediaScale = useTransform(p, [0, 1], [1.18, 1])
-  const mediaO = useTransform(p, [0, 1], [0.5, 0.16])
+  // The closed laptop starts just under the actions (desktop) and rises so the
+  // open screen ends centred. The end offset depends on the stage width, so it
+  // is measured; phones keep the earlier fixed lift.
+  const endY = useRef(0)
+  useEffect(() => {
+    const measure = () => {
+      const w = window.innerWidth
+      const h = window.innerHeight
+      if (w <= 640) {
+        endY.current = -0.6 * h
+        return
+      }
+      // stage height is 0.625 of its width; in frame 0 the lid starts at 53%
+      // of that, the open screen's centre (after the 1.12 scale) at 38.1%
+      const stageH = 0.625 * Math.min(1500, 1.18 * w)
+      const copy = ref.current?.querySelector<HTMLElement>('.sx-hero-copy')
+      const copyBottom = copy ? copy.offsetTop + copy.offsetHeight : 0.7 * h
+      const lidAt = Math.min(copyBottom + 28, h - 150)
+      const top = lidAt - 0.53 * stageH
+      ref.current?.style.setProperty('--stage-top', `${Math.round(top)}px`)
+      endY.current = 0.5 * h - top - 0.381 * stageH
+    }
+    measure()
+    document.fonts?.ready.then(measure)
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [])
+  const stageY = useTransform(p, (v) => Math.min(1, Math.max(0, v / 0.7)) * endY.current)
+  const stageScale = useTransform(p, [0, 0.7], [0.92, 1.12])
   const lines: React.ReactNode[] = [
-    'PsyClick catches what',
+    'The words read fine.',
     <>
-      words <span className="gt">don’t say.</span>
+      The timing <span className="gt">shows a pause.</span>
     </>,
   ]
   const at = (to: TargetAndTransition, from: TargetAndTransition) => (play ? to : from)
   return (
     <section ref={ref} id="top" className="sx-hero">
       <div className="sx-hero-sticky">
-        <motion.div
-          className="sx-hero-media"
-          aria-hidden="true"
-          style={reduce ? undefined : { scale: mediaScale, opacity: mediaO }}
-        />
-        <div className="sx-hero-glow" aria-hidden="true" />
         <motion.div
           className="sx-hero-copy"
           style={reduce ? undefined : { y: copyY, opacity: copyO, filter: copyBlur }}
@@ -223,15 +275,22 @@ function Hero({ play }: { play: boolean }) {
               </span>
             ))}
           </h1>
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={at({ opacity: 1, y: 0 }, { opacity: 0, y: 10 })}
+            transition={{ duration: 0.8, ease: EASE, delay: 0.55 }}
+          >
+            <HeroTrace />
+          </motion.div>
           <motion.p
             className="sx-hero-lede"
             initial={{ opacity: 0, y: 14 }}
             animate={at({ opacity: 1, y: 0 }, { opacity: 0, y: 14 })}
             transition={{ duration: 0.8, ease: EASE, delay: 0.7 }}
           >
-            A Windows app that times every keystroke and cursor move while a client answers PHQ-9, GAD-7 and short
-            written prompts, <span className="dim">then flags psychomotor signs of depression and anxiety for the
-            clinician to review.</span>
+            PsyClick is a Windows app for clinics. While a client answers PHQ-9, GAD-7 and twelve written prompts, it
+            records the timing of keys and cursor movement, <span className="dim">compares it with the client’s own
+            baseline, and flags changes for the clinician to review.</span>
           </motion.p>
           <motion.div
             className="sx-hero-actions"
@@ -239,32 +298,34 @@ function Hero({ play }: { play: boolean }) {
             animate={at({ opacity: 1, y: 0 }, { opacity: 0, y: 14 })}
             transition={{ duration: 0.8, ease: EASE, delay: 0.85 }}
           >
-            <a className="btn sx-btn-light" href="#download">
-              Download for Windows <ArrowRight size={16} />
+            <a className="btn sx-btn-light" href={INSTALLER.href} target="_blank" rel="noopener noreferrer">
+              <Download size={16} /> Download for Windows
             </a>
             <a className="sx-link" href="#guide">
-              See how a session runs
+              Follow a session <ArrowRight size={15} />
             </a>
+            <button type="button" className="sx-replay" onClick={onReplay}>
+              <RotateCcw size={14} /> Replay the opening
+            </button>
           </motion.div>
+          <motion.p
+            className="sx-hero-facts"
+            initial={{ opacity: 0 }}
+            animate={at({ opacity: 1 }, { opacity: 0 })}
+            transition={{ duration: 0.8, ease: EASE, delay: 1.1 }}
+          >
+            Windows 10 or later <i /> Keyboard and mouse <i /> Works offline <i /> Installer opens on {INSTALLER.host}
+          </motion.p>
         </motion.div>
         <motion.div
           className="sx-hero-stage"
           initial={{ opacity: 0 }}
           animate={at({ opacity: 1 }, { opacity: 0 })}
           transition={{ duration: 1.2, ease: EASE, delay: 0.9 }}
-          style={reduce ? undefined : { y: stageY, rotateX: stageRot, scale: stageScale }}
+          style={reduce ? undefined : { y: stageY, scale: stageScale }}
         >
-          <HeroDemo play={play} />
+          <LaptopHero progress={p} />
         </motion.div>
-        <motion.p
-          className="sx-hero-facts"
-          initial={{ opacity: 0 }}
-          animate={at({ opacity: 1 }, { opacity: 0 })}
-          transition={{ duration: 0.8, ease: EASE, delay: 1.1 }}
-          style={reduce ? undefined : { opacity: copyO }}
-        >
-          Windows 10 or later <i /> Works offline <i /> Pairs with PHQ-9 and GAD-7
-        </motion.p>
       </div>
     </section>
   )
@@ -294,6 +355,8 @@ function RhythmField({ dir, deep = false }: { dir: 'down' | 'up'; deep?: boolean
     </div>
   )
 }
+
+
 
 function About() {
   // The statement holds on screen while its words light up with scroll
@@ -414,107 +477,107 @@ function Reads() {
 function AppShowcase() {
   return (
     <section id="app" className="section app-show">
-      <div className="section-head split">
+      <div className="section-head center">
         <Reveal>
           <Eyebrow>Inside the app</Eyebrow>
           <h2>
-            Every session lands <span className="dim">on the clinician’s dashboard.</span>
+            The report becomes <span className="dim">a row on the worklist.</span>
           </h2>
         </Reveal>
         <Reveal delay={0.1}>
           <p className="section-sub">
-            Flags, PHQ-9 and GAD-7 scores, and a summary line for each client, so the sessions that need review stand out
-            first.
+            Client C-002 joins the clinician’s dashboard as Follow up. Self-harm answers always sort first, then Review now,
+            then Follow up. From the row the clinician opens the report, saves it as a PDF, or plans the check-in.
           </p>
         </Reveal>
       </div>
       <div className="lab-frame">
         <DashStage />
       </div>
-      <p className="dash-note">Interactive sample with made-up data. Click around: the layout mirrors the PsyClick dashboard.</p>
+      <p className="dash-note">Interactive sample with illustrative data. Click a row: the layout mirrors the PsyClick dashboard.</p>
     </section>
   )
 }
 
-const EVIDENCE = [
+/** The thesis results, each as a question with a measure, a method and a limit. */
+const STUDY = [
   {
+    q: 'Did the flags agree with the clinician?',
     value: 'κ = 1.00',
-    measure: 'Clinician concordance',
-    how: '15 of 15 clinical sessions matched the attending clinician’s judgment (z = 5.44, p < .001)',
-    limit: 'Small clinical sample; to be confirmed at larger scale',
+    measure: 'Agreement across the 15 clinical sessions (z = 5.44, p < .001).',
+    method: 'Each session’s PsyClick result was compared with the attending clinician’s judgment.',
+    limit: 'This is concordance on 15 sessions, not diagnostic accuracy.',
   },
   {
-    value: '105',
-    measure: 'Normative participants',
-    how: 'Adults aged 18–64; 71 healthy adults form the reference baseline',
-    limit: 'Adults 18–64 only',
+    q: 'Who is the reference group?',
+    value: '71 of 105',
+    measure: 'Healthy adults in the reference, out of 105 normative participants aged 18–64.',
+    method: 'One session each, PHQ-9 and GAD-7 below 10, typing captured correctly.',
+    limit: 'Adults aged 18–64 only.',
+    subset: true,
   },
   {
+    q: 'How was the software rated?',
     value: '4.64 / 5',
-    measure: 'ISO/IEC 25010 software quality',
-    how: 'Rated by five software engineering professionals',
-    limit: 'Software quality, not a clinical outcome',
+    measure: 'Software quality under ISO/IEC 25010.',
+    method: 'Rated by five software engineering professionals.',
+    limit: 'A software quality rating. It says nothing about clinical performance and is not a certification.',
   },
   {
-    value: '~90%',
-    measure: 'Hardware variance removed',
-    how: 'Device normalization cut timing variance by 89.4–90.1%',
-    limit: 'Four hardware setups tested',
+    q: 'Does the computer change the timing?',
+    value: '89.4–90.1%',
+    measure: 'Share of timing variance between devices removed by device normalization.',
+    method: 'Measured on four hardware setups.',
+    limit: 'Four setups tested. Other hardware was not measured.',
   },
-]
-
-const COMMITMENTS = [
-  ['Decision support only', 'No concerns, Follow up and Review now are prompts for a clinician, never a diagnosis, emergency assessment, or replacement for protocol.'],
-  ['Clinician review required', 'Every flag, score, and recommendation is reviewed by a qualified clinician before it informs any decision.'],
-  ['Timing, not content', 'What a client writes is never analyzed for meaning. Only the timing of keys and cursor movement is measured.'],
-  ['Local-first data', 'Everything is stored on the computer and works offline, then syncs when online so accounts work on any clinic computer.'],
 ]
 
 function Evidence() {
   return (
-    <section id="evidence" className="sx-evidence">
+    <section id="evidence" className="sx-evidence ev">
       <div className="sx-wrap">
-        <div className="sx-ev-head">
+        <div className="ev-lead">
           <Reveal>
             <h2>
-              Tested with clinicians. <span className="gt">Reported honestly.</span>
+              15 of 15 clinical sessions <span className="gt">matched the attending clinician’s judgment.</span>
             </h2>
           </Reveal>
+          <Reveal delay={0.06}>
+            <p className="ev-limit-lead">Small clinical sample; larger studies are needed.</p>
+          </Reveal>
           <Reveal delay={0.1}>
-            <p>
-              Results from the PsyClick thesis study, each with its limit. For context: about 2,100 psychologists and
-              psychiatrists serve 110 million Filipinos (Alibudbud).
-            </p>
+            <ol className="ev-fifteen" aria-label="15 sessions, 15 matched">
+              {Array.from({ length: 15 }, (_, i) => (
+                <li key={i}>
+                  <span className="mono">{String(i + 1).padStart(2, '0')}</span>
+                </li>
+              ))}
+            </ol>
+            <p className="ev-source mono">Source: the PsyClick thesis study, ByteMe, FEU Institute of Technology</p>
           </Reveal>
         </div>
-        <Reveal>
-          <table className="sx-ev-table">
-            <thead>
-              <tr>
-                <th scope="col">Result</th>
-                <th scope="col">Measure</th>
-                <th scope="col">How it was measured</th>
-                <th scope="col">Limit</th>
-              </tr>
-            </thead>
-            <tbody>
-              {EVIDENCE.map((r) => (
-                <tr key={r.measure}>
-                  <td className="sx-ev-value">{r.value}</td>
-                  <th scope="row">{r.measure}</th>
-                  <td>{r.how}</td>
-                  <td className="sx-ev-limit">{r.limit}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </Reveal>
-        <ul className="sx-commit" aria-label="What PsyClick holds to">
-          {COMMITMENTS.map(([t, d], i) => (
-            <Reveal key={t} delay={i * 0.06}>
-              <li>
-                <h3>{t}</h3>
-                <p>{d}</p>
+
+        <ul className="ev-grid">
+          {STUDY.map((r, i) => (
+            <Reveal key={r.q} delay={i * 0.06}>
+              <li className="ev-card">
+                <h3>{r.q}</h3>
+                <p className="ev-value">{r.value}</p>
+                {r.subset && (
+                  <div className="ev-subset" role="img" aria-label="105 participants, of whom 71 healthy adults form the reference">
+                    {Array.from({ length: 105 }, (_, k) => (
+                      <i key={k} className={k < 71 ? 'in' : ''} />
+                    ))}
+                  </div>
+                )}
+                <dl>
+                  <dt>Measure</dt>
+                  <dd>{r.measure}</dd>
+                  <dt>Method</dt>
+                  <dd>{r.method}</dd>
+                  <dt>Limit</dt>
+                  <dd className="ev-limit">{r.limit}</dd>
+                </dl>
               </li>
             </Reveal>
           ))}
@@ -540,7 +603,7 @@ function RolePanels() {
       <span id="for-clients" className="anchor-alias" />
       <div ref={ref} className="roles-pin">
       <div className="roles-stick">
-      <div className="section-head split">
+      <div className="section-head stack">
         <Reveal>
           <Eyebrow>Who it&apos;s for</Eyebrow>
           <h2>
@@ -792,7 +855,7 @@ function Report() {
 
   return (
     <section id="report" className="section report">
-      <div className="section-head split">
+      <div className="section-head center">
         <Reveal>
           <Eyebrow>The report</Eyebrow>
           <h2>
@@ -802,7 +865,7 @@ function Report() {
         <Reveal delay={0.1}>
           <p className="section-sub">
             The same blocks as the Assessment report: overall result, what stood out, the profile against healthy adults,
-            where attention lingered, and the questionnaires. Values are illustrative.
+            where attention lingered, and the questionnaires. Illustrative data for client C-002, the session above.
           </p>
         </Reveal>
       </div>
@@ -816,12 +879,12 @@ function Report() {
               <circle cx="60" cy="60" r="50" className="ring-fill" />
             </svg>
             <div className="ring-center">
-              <small className="mono">Behaviour change</small>
-              <strong>92</strong>
+              <small className="mono">T² score</small>
+              <strong>69.7</strong>
             </div>
           </div>
           <span className="pd-pill follow">Follow up · slowed responses</span>
-          <p>Above the healthy limit of 78. Plan a follow-up conversation within 48–72 hours.</p>
+          <p>Above the healthy 95th percentile (59.1), below the 99th (86.5). Plan a follow-up conversation within 48–72 hours.</p>
         </Reveal>
 
         <Reveal className="tile tile-heat" delay={0.06}>
@@ -1010,14 +1073,18 @@ function Algorithm() {
               <p className="algo-plain">
                 <b>In plain words:</b> {ALGO_PLAIN[active]}
               </p>
-              <p className="algo-summary">{step.summary}</p>
-              <p className="algo-detail-text">{step.detail}</p>
-              <div className="algo-chips">
-                <span className="mono">Built on</span>
-                {ALGO_METHODS[active].map((m) => (
-                  <b key={m}>{m}</b>
-                ))}
-              </div>
+              <AlgoVisual step={active} />
+              <details className="algo-more">
+                <summary>Technical detail</summary>
+                <p className="algo-summary">{step.summary}</p>
+                <p className="algo-detail-text">{step.detail}</p>
+                <div className="algo-chips">
+                  <span className="mono">Built on</span>
+                  {ALGO_METHODS[active].map((m) => (
+                    <b key={m}>{m}</b>
+                  ))}
+                </div>
+              </details>
             </div>
           </motion.div>
         </AnimatePresence>
@@ -1069,43 +1136,79 @@ function Faq() {
   )
 }
 
-function Footer() {
+/** Each name drawn as its own timing strip: a small, deterministic signature. */
+function NameTrace({ name }: { name: string }) {
+  const chars = name.replace(/\s+/g, ' ').split('')
+  let x = 2
+  const marks = chars.map((c, i) => {
+    const code = c.charCodeAt(0)
+    x += i ? (c === ' ' ? 14 : 5 + (code % 5)) : 0
+    return { x, h: c === ' ' ? 0 : 6 + (code % 9) }
+  })
   return (
-    <footer className="footer">
-      <div className="footer-top">
-        <div>
-          <p className="footer-big">
-            Bring PsyClick to your clinic.
+    <svg className="cr-sig" viewBox={`0 0 ${x + 4} 18`} aria-hidden="true">
+      {marks.map((m, i) => (m.h ? <line key={i} x1={m.x} x2={m.x} y1="17" y2={17 - m.h} /> : null))}
+    </svg>
+  )
+}
+
+const EDGE = keyX(1440, 0)
+
+function Credits() {
+  return (
+    <footer id="team" className="credits">
+      <svg className="cr-edge" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true">
+        {EDGE.map((x, i) => (
+          <line key={i} x1={x} x2={x} y1="0" y2={DWELL[i] * 0.42} className={i === PAUSE_INDEX ? 'amber' : undefined} />
+        ))}
+      </svg>
+      <div className="cr-inner">
+        <Reveal className="cr-head">
+          <h2>Made by ByteMe.</h2>
+          <p>
+            A thesis project in BS Computer Science (Software Engineering) at FEU Institute of Technology, advised by
+            Mr. Justine Jude C. Pura.
           </p>
-          <a className="footer-link" href="#team">
-            Questions about deploying? Contact the ByteMe team <ArrowUpRight size={16} />
-          </a>
-        </div>
-        <div className="footer-cta">
-          <p>Bring structured psychomotor screening into your next session.</p>
-          <a className="btn btn-coral" href="#download">
-            Download PsyClick
-          </a>
-        </div>
-      </div>
-      <div className="footer-mid">
-        <nav aria-label="Footer">
-          {NAV.map((l) => (
-            <a key={l.href} href={l.href}>
-              {l.label}
-            </a>
+        </Reveal>
+        <ul className="cr-team">
+          {TEAM_MEMBERS.map((m, i) => (
+            <Reveal key={m.name} delay={i * 0.06}>
+              <li>
+                <img src={m.photo} alt={m.name} width={320} height={400} loading="lazy" decoding="async" />
+                <strong>{m.name}</strong>
+                <NameTrace name={m.name} />
+                <span>{m.role}</span>
+                <a href={`mailto:${m.email}`}>{m.email}</a>
+              </li>
+            </Reveal>
           ))}
-          <a href="#download">Download</a>
-        </nav>
-        <p>© 2026 PsyClick by ByteMe</p>
+        </ul>
+
+        <div className="cr-end">
+          <svg className="cr-rest" viewBox="0 0 1440 12" preserveAspectRatio="none" aria-hidden="true">
+            {EDGE.map((x, i) => (
+              <line key={i} x1={x} x2={x} y1="12" y2="6" />
+            ))}
+          </svg>
+          <nav className="cr-links" aria-label="Footer">
+            <a href="#evidence">Evidence</a>
+            <a href={INSTALLER.href} target="_blank" rel="noopener noreferrer">
+              Download for Windows <ArrowUpRight size={14} />
+            </a>
+            <a href="#download">Install steps</a>
+            <a href="#team">Contact the team</a>
+            <a href="#top">Back to top</a>
+          </nav>
+          <p className="cr-mark" aria-hidden="true">
+            PsyClick
+          </p>
+          <p className="cr-disc">
+            PsyClick is clinical decision support. It does not replace clinical judgment, diagnosis, crisis assessment or
+            emergency protocols. Use requires clinic or research authorization.
+          </p>
+          <p className="cr-by">© 2026 PsyClick by ByteMe · FEU Institute of Technology</p>
+        </div>
       </div>
-      <p className="sx-endmark" aria-hidden="true">
-        PsyClick
-      </p>
-      <p className="footer-disclaimer">
-        PsyClick is a decision-support tool. It does not replace clinical judgment, diagnosis, emergency assessment, or
-        clinic protocols.
-      </p>
     </footer>
   )
 }
@@ -1149,9 +1252,30 @@ function PauseOffscreen() {
 }
 
 
+/**
+ * Direct visits to #app, #evidence or #download: once the page has hydrated
+ * (pinned sections change the page height), land on the requested section.
+ */
+function HashEntry() {
+  const lenis = useLenis()
+  useEffect(() => {
+    const id = window.location.hash.slice(1)
+    if (!lenis || !id) return
+    const land = () => {
+      const el = document.getElementById(id)
+      if (el) lenis.scrollTo(el, { immediate: true, offset: id === 'top' ? 0 : -80 })
+    }
+    land()
+    const t = window.setTimeout(land, 600)
+    return () => clearTimeout(t)
+  }, [lenis])
+  return null
+}
+
 export default function Landing() {
-  const [introDone, setIntroDone] = useState(false)
-  const onIntroDone = useCallback(() => setIntroDone(true), [])
+  // The opening takeover no longer blocks the page; the hero offers a replay.
+  const [replay, setReplay] = useState(false)
+  const endReplay = useCallback(() => setReplay(false), [])
   // Hydrated: fade out the page loader painted by the layout
   useEffect(() => {
     document.documentElement.classList.add('pc-ready')
@@ -1159,43 +1283,45 @@ export default function Landing() {
   return (
     <ReactLenis root options={{ lerp: 0.1, smoothWheel: true, anchors: { offset: -80 } }}>
       <MotionConfig reducedMotion="user">
-        <IntroTakeover onDone={onIntroDone} />
+        <HashEntry />
+        <IntroTakeover open={replay} onDone={endReplay} />
         <main className="pc">
           <Nav />
-          <Hero play={introDone} />
+          <Hero play onReplay={() => setReplay(true)} />
           <PauseOffscreen />
           <About />
-          <RhythmField dir="down" />
           <PauseOffscreen />
           {/* Suspense boundaries let React hydrate below-the-fold sections in
               separate, interruptible chunks instead of one long task. */}
           <Suspense>
-            <AppShowcase />
+            <RhythmField dir="up" deep />
+            <GuideFlow />
+            <CaptureScene />
+            <RhythmField dir="down" deep />
             <Reads />
             <TryRhythm />
-            <RhythmField dir="up" deep />
             <PauseOffscreen />
           </Suspense>
           <Suspense>
-            <GuideFlow />
+            <RhythmField dir="up" deep />
             <Algorithm />
             <RhythmField dir="down" deep />
             <PauseOffscreen />
           </Suspense>
           <Suspense>
             <Report />
+            <AppShowcase />
             <RolePanels />
             <RhythmField dir="up" />
             <Evidence />
+            <DownloadHub />
             <PauseOffscreen />
           </Suspense>
           <Suspense>
-            <DownloadHub />
-            <Team />
             <Faq />
             <PauseOffscreen />
           </Suspense>
-          <Footer />
+          <Credits />
           <PauseOffscreen />
         </main>
       </MotionConfig>

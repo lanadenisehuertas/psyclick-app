@@ -1,0 +1,144 @@
+/* ═════════════════════════════════════════════════════════
+   Studio light, loaded last. The opening and the story so far
+   sit on a bright studio sweep with dark ink type, so the silver
+   laptop renders read like product photography. Night stays for
+   two bands only: the session (guide + algorithm) and the close
+   (evidence + download).
+   ═════════════════════════════════════════════════════════ */
+:root {
+  --studio: #f2f4f5;
+  --studio-hi: #fbfcfc;
+  --studio-lo: #e6eaec;
+}
+
+/* ── Nav: ink on the studio, light glass once scrolled ── */
+.pc .nav {
+  color: var(--sx-ink);
+}
+.pc .nav .nav-pill a:hover {
+  background: rgba(15, 42, 51, 0.06);
+}
+.pc .nav .btn-ink {
+  background: var(--sx-ink);
+  color: #fff;
+}
+.pc .nav.scrolled {
+  background: rgba(242, 244, 245, 0.78) !important;
+  color: var(--sx-ink);
+  border-color: var(--sx-hair);
+}
+.pc .nav.scrolled .nav-pill a:hover {
+  background: rgba(15, 42, 51, 0.06);
+}
+.pc .nav.scrolled .btn-ink {
+  background: var(--sx-ink);
+  color: #fff;
+}
+.pc .nav.scrolled .nav-brand,
+.pc .nav .nav-brand {
+  color: var(--sx-ink);
+}
+
+/* ── Hero: a studio sweep, brighter at the top, falling to grey
+   behind the laptop ── */
+.sx-hero {
+  background:
+    radial-gradient(70% 55% at 50% 0%, var(--studio-hi), transparent 70%),
+    linear-gradient(180deg, var(--studio) 0%, var(--studio) 55%, var(--studio-lo) 100%);
+  color: var(--sx-ink);
+}
+.sx-hero h1 {
+  color: var(--sx-ink);
+}
+.sx-hero .gt {
+  background-image: var(--gt-light);
+}
+.sx-hero-lede {
+  color: var(--sx-ink);
+}
+.sx-hero-lede .dim {
+  opacity: 0.55;
+}
+.sx-hero .sx-btn-light {
+  background: var(--sx-ink);
+  color: #fff;
+  border-color: var(--sx-ink);
+}
+.sx-hero .sx-btn-light:hover {
+  background: #163d4a;
+}
+.sx-hero .sx-link {
+  color: var(--sx-ink);
+  text-decoration-color: rgba(15, 42, 51, 0.35);
+}
+.sx-hero .sx-link:hover {
+  text-decoration-color: var(--sx-ink);
+}
+.sx-hero-facts {
+  color: var(--sx-muted);
+}
+.sx-hero-facts i {
+  background: rgba(15, 42, 51, 0.3);
+}
+.sx-hero .lx-report .hd-report {
+  box-shadow: 0 30px 60px -28px rgba(15, 42, 51, 0.35), 0 0 0 1px var(--sx-hair);
+}
+
+/* ── About: the statement on the same studio ground ── */
+.pc .about {
+  background: var(--studio-lo);
+  box-shadow: 0 0 0 100vmax var(--studio-lo);
+  clip-path: inset(0 -100vmax);
+}
+.pc .about .statement,
+.pc .about .statement * {
+  color: var(--sx-ink);
+}
+.pc .about-foot {
+  border-top-color: var(--sx-hair);
+}
+.pc .about-byline p {
+  color: var(--sx-slate);
+  opacity: 1;
+}
+.pc .about-links a,
+.pc .about-links a:hover {
+  color: var(--sx-ink);
+  text-decoration-color: rgba(15, 42, 51, 0.35);
+}
+.pc .about-links a:hover {
+  text-decoration-color: var(--sx-ink);
+}
+.pc .about .gt {
+  background-image: var(--gt-light);
+}
+
+/* ── Section heads: three layouts instead of one ── */
+.section-head.center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  margin: 0 auto clamp(40px, 5vw, 72px);
+  max-width: 900px;
+  text-align: center;
+}
+.section-head.center h2 {
+  font-size: clamp(40px, 5.6vw, 80px);
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.section-head.center .section-sub {
+  max-width: 54ch;
+  margin: 0 auto;
+}
+.section-head.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 760px;
+  margin-bottom: clamp(40px, 5vw, 64px);
+}
+.section-head.stack .section-sub {
+  max-width: 56ch;
+}

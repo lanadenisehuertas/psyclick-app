@@ -83,6 +83,29 @@ function Typing() {
   )
 }
 
+/* The personal baseline building up during the warm-ups (illustrative). */
+const WARM = Array.from({ length: 28 }, (_, i) => 121 + (((i * 37) % 41) - 20))
+function BaselineChip({ phase }: { phase: Phase }) {
+  const typing = phase === 'keyboard'
+  return (
+    <motion.div
+      key={phase}
+      className="flow-base"
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, ease: EASE, delay: 0.25 }}
+    >
+      <small className="mono">Personal baseline · {typing ? 'typing' : 'cursor'}</small>
+      <svg viewBox="0 0 168 28" aria-hidden="true">
+        {WARM.map((ms, i) => (
+          <line key={i} x1={4 + i * 6} x2={4 + i * 6} y1="26" y2={26 - (typing ? ms - 90 : 10 + ((i * 13) % 14)) * 0.42} style={{ animationDelay: `${i * 70}ms` }} />
+        ))}
+      </svg>
+      <b>{typing ? 'typical interval 121 ms' : 'speed, pauses and path recorded'}</b>
+    </motion.div>
+  )
+}
+
 const CIRCLES = [
   [22, 30],
   [70, 22],
@@ -300,11 +323,14 @@ export default function GuideFlow() {
           <Reveal>
             <Eyebrow dark>How it works</Eyebrow>
             <h2>
-              One calm path <span className="dim">through a session.</span>
+              Follow a session. <span className="dim">It starts with a baseline.</span>
             </h2>
           </Reveal>
           <Reveal delay={0.1} className="flow-head-side">
-            <p>Every session follows the same order, so results stay comparable from visit to visit.</p>
+            <p>
+              Consent first, then a typing and a clicking warm-up. Knowing someone’s usual timing gives every later change a
+              reference.
+            </p>
             <div className="segmented dark" role="tablist" aria-label="Choose a flow">
               {(['clinician', 'client'] as const).map((r) => (
                 <button
@@ -368,6 +394,7 @@ export default function GuideFlow() {
                 >
                   <PhaseIcon size={15} /> {STAGES[stageIdx]?.label}
                 </motion.span>
+                {(phase === 'keyboard' || phase === 'mouse') && <BaselineChip phase={phase} />}
               </motion.div>
             </div>
           </div>

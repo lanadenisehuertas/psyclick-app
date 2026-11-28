@@ -14,6 +14,7 @@ import {
 import { useEffect, useRef, useState } from 'react'
 import AnimatedLogo from '@/components/animated-logo'
 import { EASE, Reveal } from '@/components/landing-kit'
+import { INSTALLER } from '@/lib/installer'
 
 /*
  * The download centrepiece: one app for the whole clinic, shown in a
@@ -21,7 +22,7 @@ import { EASE, Reveal } from '@/components/landing-kit'
  * steps (including the SmartScreen prompt).
  */
 
-// Update file and href when a new installer is uploaded.
+// The installer link and file name live in lib/installer.ts.
 const APP = {
   desc: 'One app for the whole clinic. Administrators, clinicians and auditors each sign in with their own ID, on any computer.',
   includes: [
@@ -32,8 +33,8 @@ const APP = {
     'Works offline, syncs when online',
     'Audit log and Security center',
   ],
-  file: 'PsyClick-Clinician-Setup.exe',
-  href: 'https://drive.google.com/file/d/1QnQB82jyHkmiTClwGfXqP6NFxmm81YvH/view?usp=drive_link',
+  file: INSTALLER.file,
+  href: INSTALLER.href,
   signIn: 'Sign in with the ID you were given',
 }
 
@@ -66,7 +67,7 @@ export default function DownloadHub() {
   }, [live])
 
   const steps = [
-    { title: 'Download the installer', note: ed.file },
+    { title: 'Download the installer', note: `${ed.file}, from ${INSTALLER.host}` },
     { title: 'Run the setup file', note: 'Installs PsyClick for Windows' },
     { title: 'If SmartScreen appears', note: 'More info → Run anyway, only if you trust the source' },
     { title: 'Open PsyClick', note: ed.signIn },
@@ -116,13 +117,23 @@ export default function DownloadHub() {
             <div className="hub-cta">
               <MagneticButton href={ed.href}>
                 <Download size={18} />
-                Download PsyClick
+                Download for Windows
                 <ArrowRight size={18} className="dl-magnet-arrow" />
               </MagneticButton>
               <span className="hub-file mono">
-                {ed.file} · <ExternalLink size={11} /> opens Google Drive
+                {ed.file} · <ExternalLink size={11} /> opens {INSTALLER.host}; choose Download there
               </span>
             </div>
+            <ul className="hub-reqs">
+              {REQS.map((r) => {
+                const Icon = r.icon
+                return (
+                  <li key={r.label}>
+                    <Icon size={15} /> {r.label}
+                  </li>
+                )
+              })}
+            </ul>
           </div>
 
           <div className="hub-right">
@@ -158,16 +169,6 @@ export default function DownloadHub() {
           </div>
         </div>
 
-        <ul className="hub-reqs">
-          {REQS.map((r) => {
-            const Icon = r.icon
-            return (
-              <li key={r.label}>
-                <Icon size={15} /> {r.label}
-              </li>
-            )
-          })}
-        </ul>
       </div>
     </section>
   )

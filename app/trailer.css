@@ -70,7 +70,7 @@
 /* ── Hero: a pinned opening shot ── */
 .sx-hero {
   display: block;
-  height: 230vh;
+  height: 290svh;
   min-height: 0;
   padding: 0;
   background: var(--night);
@@ -470,7 +470,8 @@
   right: auto;
   width: var(--lx-w);
   margin-left: calc(var(--lx-w) / -2);
-  transform-origin: 50% 30%;
+  /* the open screen's centre, so scaling never moves the screen */
+  transform-origin: 50% 37.2%;
 }
 @media (max-width: 640px) {
   .sx-hero-stage {
@@ -545,25 +546,6 @@
 .lx-display .hd-foot {
   margin-top: 18px;
 }
-.lx-report {
-  position: absolute;
-  right: 4%;
-  bottom: 18%;
-  width: min(300px, 30%);
-}
-.lx-report .hd-report {
-  position: static;
-  width: 100%;
-  box-shadow:
-    0 30px 60px -24px rgba(0, 0, 0, 0.6),
-    0 0 0 1px rgba(255, 255, 255, 0.06);
-}
-@media (max-width: 640px) {
-  .lx-report {
-    display: none;
-  }
-}
-
 /* ── Showcase device: the live dashboard on a rendered clinic monitor ── */
 .app-show .lab-frame::before {
   display: none;

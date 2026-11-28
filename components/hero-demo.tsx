@@ -1,51 +1,16 @@
 'use client'
 
-import { useReducedMotion } from 'framer-motion'
-import { Fragment, useEffect, useState } from 'react'
+import { Fragment } from 'react'
 import { ANSWER, PROMPT } from '@/lib/session-sample'
 
 /*
- * The PsyClick task window as it runs full screen on the clinic laptop, plus the
- * sample clinician report that sits beside the device. A client answers a written
- * prompt; the timing trace shows one long pause. Typing loops only while active;
- * reduced motion shows the finished line.
+ * The PsyClick task window as it runs full screen on the clinic laptop. A client
+ * answers a written prompt; the timing trace shows one long pause. The caller
+ * decides how much is typed (the hero ties it to scroll).
  */
 
 const SENTENCE = ANSWER
 const PAUSE_AT = SENTENCE.indexOf('fine')
-const STEP_MS = 85
-const PAUSE_MS = 900
-const HOLD_MS = 2600
-
-export function useTyping(active: boolean) {
-  const reduce = useReducedMotion()
-  const [typed, setTyped] = useState(0)
-  useEffect(() => {
-    if (reduce) {
-      setTyped(SENTENCE.length)
-      return
-    }
-    if (!active) return
-    let n = 0
-    let id = 0
-    const tick = () => {
-      if (n >= SENTENCE.length) {
-        id = window.setTimeout(() => {
-          n = 0
-          setTyped(0)
-          id = window.setTimeout(tick, 500)
-        }, HOLD_MS)
-        return
-      }
-      n += 1
-      setTyped(n)
-      id = window.setTimeout(tick, n === PAUSE_AT ? PAUSE_MS : STEP_MS + ((n * 37) % 50))
-    }
-    id = window.setTimeout(tick, 600)
-    return () => clearTimeout(id)
-  }, [active, reduce])
-  return typed
-}
 
 export function HeroWindow({ typed }: { typed: number }) {
   const waiting = typed === PAUSE_AT
@@ -91,26 +56,5 @@ export function HeroWindow({ typed }: { typed: number }) {
   )
 }
 
-export function HeroReport() {
-  return (
-    <div className="hd-card hd-report">
-      <p className="hd-card-head">
-        Clinician report <span className="hd-sample mono">Sample</span>
-      </p>
-      <div className="hd-row">
-        <span>PHQ-9 self-report</span>
-        <b>6 · mild</b>
-      </div>
-      <div className="hd-row">
-        <span>Typing &amp; cursor vs. baseline</span>
-        <b className="mono">1.18×</b>
-      </div>
-      <div className="hd-flag">
-        <span className="flag-dot amber" /> Follow up · slowed responses
-      </div>
-    </div>
-  )
-}
-
 export const HERO_DEMO_LABEL =
-  'Illustration: a client types “It worked out fine.” in PsyClick on a laptop. PsyClick times each keystroke and cursor movement, notices a long pause, and flags Follow up even though the PHQ-9 score is mild.'
+  'Illustration: on a clinic laptop, a client types “It worked out fine.” into the PsyClick task window. PsyClick times each key; this answer has a 0.90 second pause before “fine”.'

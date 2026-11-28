@@ -179,7 +179,7 @@
     var(--night);
 }
 .cx-pin {
-  height: 420vh;
+  height: 360vh;
 }
 .cx-stick {
   position: sticky;
@@ -385,7 +385,7 @@
 }
 @media (max-width: 900px) {
   .cx-pin {
-    height: 380vh;
+    height: 330vh;
   }
   .cx-stick {
     grid-template-columns: 1fr;
@@ -903,11 +903,6 @@
   }
 }
 
-/* the sample report overlaps the laptop's right edge, inside the viewport */
-.lx-report {
-  right: 15%;
-  bottom: 16%;
-}
 /* the worklist frame is the content of #app: no entrance transform on it */
 .app-show .lab-frame {
   animation: none !important;

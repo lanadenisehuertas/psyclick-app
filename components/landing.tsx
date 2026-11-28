@@ -57,8 +57,11 @@ import GuideFlow from '@/components/guide-flow'
 import TryRhythm from '@/components/try-rhythm'
 import IntroTakeover from '@/components/intro-takeover'
 
-import LaptopHero from '@/components/laptop-hero'
+import LaptopHero, { HERO_RANGE } from '@/components/laptop-hero'
 import CaptureScene from '@/components/capture-scene'
+import BaselineLayers from '@/components/baseline-layers'
+import ReportStack from '@/components/report-stack'
+import { ChapterRail } from '@/components/scroll-chapter'
 import AlgoVisual from '@/components/algo-visual'
 import { INSTALLER } from '@/lib/installer'
 import { ANSWER, DWELL, PAUSE_INDEX, keyX } from '@/lib/session-sample'
@@ -207,47 +210,106 @@ function HeroTrace() {
   )
 }
 
+const HERO_CHAPTERS = [
+  {
+    k: 'One desk',
+    h: 'One desk. One session.',
+    t: 'With consent, a clinician guides an adult through a 10 to 15 minute session on an ordinary keyboard and mouse.',
+  },
+  {
+    k: 'Warm-up',
+    h: 'Start with the person’s usual rhythm.',
+    t: 'About two minutes of copying neutral text, then clicking circles, records how this person types and moves the cursor on this computer.',
+  },
+  {
+    k: 'Prompts',
+    h: 'Then follow the guided prompts.',
+    t: 'PHQ-9, GAD-7 and twelve written prompts follow, each timed against that warm-up. This answer has a 0.90 s pause before “fine”.',
+  },
+]
+// portrait tablets take the phone composition (kept in step with chapters.css)
+const STACKED = '(min-width: 641px) and (max-aspect-ratio: 4/5)'
+// progress where each chapter starts, and the reading point its control lands on
+const HERO_STOPS = [0, 0.4, 0.6]
+const HERO_READS = [0.3, 0.5, 0.86]
+
 function Hero({ play, onReplay }: { play: boolean; onReplay: () => void }) {
   const ref = useRef<HTMLElement>(null)
   // read after mount so server and client render the same first frame
   const prefersReduced = useReducedMotion()
   const [reduce, setReduce] = useState(false)
   useEffect(() => setReduce(!!prefersReduced), [prefersReduced])
+  const lenis = useLenis()
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start start', 'end end'] })
-  // The opening shot: the headline lifts away while the laptop rises to the
-  // middle of the screen, moves closer and opens (LaptopHero scrubs its frames).
-  const copyY = useTransform(p, [0, 0.55], ['0vh', '-14vh'])
-  const copyO = useTransform(p, [0.05, 0.45], [1, 0])
-  const copyBlur = useTransform(p, [0.05, 0.45], ['blur(0px)', 'blur(10px)'])
-  // The closed laptop starts just under the actions (desktop) and rises so the
-  // open screen ends centred. The end offset depends on the stage width, so it
-  // is measured; phones keep the earlier fixed lift.
-  const endY = useRef(0)
+  // The clinic laptop chapter. Opening (0 to .15): the headline over the closed
+  // laptop. The headline lifts away, the lid opens (.15 to .55) while the laptop
+  // moves beside the chapter copy, the task window types its answer (.58 to
+  // .76), then the open pose holds and hands over to the session story.
+  const copyY = useTransform(p, [0.1, 0.26], ['0vh', '-10vh'])
+  const copyO = useTransform(p, [0.1, 0.24], [1, 0])
+  const copyBlur = useTransform(p, [0.1, 0.24], ['blur(0px)', 'blur(8px)'])
+  const chO = useTransform(p, [0.2, 0.3], [0, 1])
+  const chY = useTransform(p, [0.2, 0.3], [24, 0])
+  // Where the open screen ends: measured, because the stage width follows the
+  // viewport. The stage scales about the open screen's centre (50%, 37.2%), so
+  // the translate alone places that centre.
+  const end = useRef({ x: 0, y: 0, s: 1, phone: false })
   useEffect(() => {
     const measure = () => {
       const w = window.innerWidth
       const h = window.innerHeight
-      if (w <= 640) {
-        endY.current = -0.6 * h
-        return
+      const phone = w <= 640
+      const stageW = phone ? 2.1 * w : Math.min(1500, 1.18 * w)
+      const stageH = 0.625 * stageW
+      let top = 0.72 * h
+      if (!phone) {
+        // frame 0 puts the closed lid's top edge at 53% of the stage height
+        const copy = ref.current?.querySelector<HTMLElement>('.sx-hero-copy')
+        const copyBottom = copy ? copy.offsetTop + copy.offsetHeight : 0.7 * h
+        top = Math.min(copyBottom + 28, h - 150) - 0.53 * stageH
+        ref.current?.style.setProperty('--stage-top', `${Math.round(top)}px`)
       }
-      // stage height is 0.625 of its width; in frame 0 the lid starts at 53%
-      // of that, the open screen's centre (after the 1.12 scale) at 38.1%
-      const stageH = 0.625 * Math.min(1500, 1.18 * w)
-      const copy = ref.current?.querySelector<HTMLElement>('.sx-hero-copy')
-      const copyBottom = copy ? copy.offsetTop + copy.offsetHeight : 0.7 * h
-      const lidAt = Math.min(copyBottom + 28, h - 150)
-      const top = lidAt - 0.53 * stageH
-      ref.current?.style.setProperty('--stage-top', `${Math.round(top)}px`)
-      endY.current = 0.5 * h - top - 0.381 * stageH
+      // the open laptop spans 13% to 88.6% of the stage height (75.6%); its
+      // screen is 43.97% of the stage wide, its centre 24.2% below the lid top
+      // phones and portrait tablets stack the copy above the laptop, whose
+      // base then rests just above the chapter controls
+      const stacked = phone || window.matchMedia(STACKED).matches
+      const screenW = 0.43974 * stageW
+      const s = stacked
+        ? Math.min((0.86 * w) / screenW, (0.5 * h) / (0.756 * stageH))
+        : Math.min((0.42 * w) / screenW, (h - 170) / (0.756 * stageH))
+      const cy = stacked ? h - 80 - 0.514 * stageH * s : 92 + 0.242 * stageH * s
+      end.current = { s, x: stacked ? 0 : 0.17 * w, y: cy - (top + 0.372 * stageH), phone: stacked }
     }
     measure()
     document.fonts?.ready.then(measure)
     window.addEventListener('resize', measure)
     return () => window.removeEventListener('resize', measure)
   }, [])
-  const stageY = useTransform(p, (v) => Math.min(1, Math.max(0, v / 0.7)) * endY.current)
-  const stageScale = useTransform(p, [0, 0.7], [0.92, 1.12])
+  const k = useTransform(p, [...HERO_RANGE.open], [0, 1], {
+    ease: (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2),
+  })
+  // the laptop clears the chapter copy early, before the lid is high
+  const stageX = useTransform(k, (v) => Math.sqrt(v) * end.current.x)
+  // phones start the lift at once: the copy above needs the laptop in view sooner
+  const stageY = useTransform(k, (v) => (end.current.phone ? Math.sqrt(v) : v) * end.current.y)
+  const stageScale = useTransform(k, (v) => 0.92 + v * (end.current.s - 0.92))
+  // the semantic chapter, and whether its controls are on screen: React state
+  const [ch, setCh] = useState(0)
+  const [railOn, setRailOn] = useState(false)
+  useMotionValueEvent(p, 'change', (v) => {
+    const i = HERO_STOPS.reduce((acc, st, n) => (v >= st ? n : acc), 0)
+    setCh((c) => (c === i ? c : i))
+    const on = v > 0.14
+    setRailOn((r) => (r === on ? r : on))
+  })
+  const goTo = (i: number) => {
+    const el = ref.current
+    if (!el) return
+    const y = el.getBoundingClientRect().top + window.scrollY + HERO_READS[i] * (el.offsetHeight - window.innerHeight)
+    if (lenis) lenis.scrollTo(y, { duration: 1.1 })
+    else window.scrollTo({ top: y, behavior: 'smooth' })
+  }
   const lines: React.ReactNode[] = [
     'The words read fine.',
     <>
@@ -322,10 +384,23 @@ function Hero({ play, onReplay }: { play: boolean; onReplay: () => void }) {
           initial={{ opacity: 0 }}
           animate={at({ opacity: 1 }, { opacity: 0 })}
           transition={{ duration: 1.2, ease: EASE, delay: 0.9 }}
-          style={reduce ? undefined : { y: stageY, scale: stageScale }}
+          style={reduce ? undefined : { x: stageX, y: stageY, scale: stageScale }}
         >
-          <LaptopHero progress={p} />
+          <LaptopHero progress={p} reduce={reduce} />
         </motion.div>
+        <motion.div className="hx-chapters" style={reduce ? undefined : { opacity: chO, y: chY }}>
+          <ol>
+            {HERO_CHAPTERS.map((c, i) => (
+              <li key={c.k} className={i === ch ? 'on' : i < ch ? 'past' : ''}>
+                <h2>{c.h}</h2>
+                <p>{c.t}</p>
+              </li>
+            ))}
+          </ol>
+        </motion.div>
+        <div className={`hx-rail${railOn ? ' on' : ''}`} inert={!railOn}>
+          <ChapterRail label="Opening chapters" items={HERO_CHAPTERS.map((c) => c.k)} active={ch} onGo={goTo} />
+        </div>
       </div>
     </section>
   )
@@ -855,6 +930,7 @@ function Report() {
 
   return (
     <section id="report" className="section report">
+      <ReportStack />
       <div className="section-head center">
         <Reveal>
           <Eyebrow>The report</Eyebrow>
@@ -1298,6 +1374,7 @@ export default function Landing() {
             <GuideFlow />
             <CaptureScene />
             <RhythmField dir="down" deep />
+            <BaselineLayers />
             <Reads />
             <TryRhythm />
             <PauseOffscreen />

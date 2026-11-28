@@ -10,7 +10,8 @@ import { ANSWER, CURSOR_D, CURSOR_STOPS, DWELL, FLIGHT, PAUSE_INDEX, PROMPT, key
  * walks through it: the typed line resolves into timing marks (each letter
  * drops a line to the moment its key landed), the scene holds at the long
  * gap, then separates key hold from the interval between keys, then adds
- * cursor movement as a second signal. Scrolling back rebuilds each state.
+ * cursor movement as a second signal. The comparison with the warm-up follows
+ * in BaselineLayers. Scrolling back rebuilds each state.
  */
 
 const W = 600
@@ -44,13 +45,9 @@ const BEATS = [
     k: 'Cursor movement',
     t: 'The second signal. While the client answers PHQ-9 and GAD-7, PsyClick records cursor speed, jerk, path entropy and where the cursor rests.',
   },
-  {
-    k: 'One pause is not a finding',
-    t: 'PsyClick analyses timing and movement across the whole session, against this client’s own warm-up. A single gap never reaches the report on its own.',
-  },
 ]
 // scroll positions where each beat starts
-const AT = [0, 0.24, 0.44, 0.62, 0.8]
+const AT = [0, 0.24, 0.44, 0.62]
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
 const span = (p: number, a: number, b: number) => clamp01((p - a) / (b - a))

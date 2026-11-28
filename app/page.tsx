@@ -4,6 +4,7 @@ import '@/app/system.css'
 import '@/app/trailer.css'
 import '@/app/studio.css'
 import '@/app/story.css'
+import '@/app/chapters.css'
 
 export default function Home() {
   return <Landing />

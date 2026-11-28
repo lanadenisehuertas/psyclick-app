@@ -80,9 +80,6 @@
 .sx-hero-facts i {
   background: rgba(15, 42, 51, 0.3);
 }
-.sx-hero .lx-report .hd-report {
-  box-shadow: 0 30px 60px -28px rgba(15, 42, 51, 0.35), 0 0 0 1px var(--sx-hair);
-}
 
 /* ── About: the statement on the same studio ground ── */
 .pc .about {

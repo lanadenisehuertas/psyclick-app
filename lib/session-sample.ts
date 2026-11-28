@@ -22,3 +22,19 @@ export const CURSOR_STOPS: [number, number][] = [
   [470, 112],
   [630, 118],
 ]
+
+/**
+ * The same client's keyboard warm-up (illustrative): the neutral text-copying
+ * task that comes before the prompts. Interval before each key, in ms; the 18
+ * intervals average 121 ms, against 168 ms in the answer above (+38%).
+ */
+export const WARMUP_FLIGHT = [0, 118, 124, 112, 130, 121, 109, 127, 119, 133, 116, 122, 125, 111, 128, 120, 117, 126, 120]
+export const WARMUP_DWELL = [66, 70, 62, 68, 72, 64, 66, 70, 68, 74, 64, 70, 66, 72, 68, 70, 64, 72, 68]
+
+const cumulative = (f: number[]) => f.reduce<number[]>((acc, v, i) => [...acc, (acc[i - 1] ?? 0) + v], [])
+/** elapsed time of every key, in ms from the first key */
+export const TASK_T = cumulative(FLIGHT)
+export const WARMUP_T = cumulative(WARMUP_FLIGHT)
+const mean = (f: number[]) => f.slice(1).reduce((a, b) => a + b, 0) / (f.length - 1)
+export const TASK_MEAN = Math.round(mean(FLIGHT))
+export const WARMUP_MEAN = Math.round(mean(WARMUP_FLIGHT))

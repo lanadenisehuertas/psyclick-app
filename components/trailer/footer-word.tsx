@@ -5,8 +5,9 @@ import { useEffect, useRef } from 'react'
 /*
  * "PsyClick" drawn through an ordered (Bayer 4x4) dither of drifting metaball
  * blobs in the logo palette. A blob follows the pointer across the whole
- * footer and swells while it is there. Runs only while on screen. Only the
- * pixels inside the letters are computed, each written as one 32-bit value.
+ * footer and swells while it is there. Built when the footer comes near and
+ * run only while on screen, so it costs nothing at page load. Only the pixels
+ * inside the letters are computed, each written as one 32-bit value.
  * (Restored from the October footer, commit 5750e49.)
  */
 
@@ -40,17 +41,22 @@ export default function FooterWord() {
     let cellDither = new Float64Array(0)
     const pointer = { x: -999, y: -999, r: 0, target: 0 }
 
+    let built = ''
     const build = async () => {
       await document.fonts.ready
       const rect = wrap.getBoundingClientRect()
-      w = Math.max(1, Math.floor(rect.width / PIXEL))
-      h = Math.max(1, Math.floor(rect.height / PIXEL))
+      const nw = Math.max(1, Math.floor(rect.width / PIXEL))
+      const nh = Math.max(1, Math.floor(rect.height / PIXEL))
+      if (built === `${nw}x${nh}`) return
+      built = `${nw}x${nh}`
+      w = nw
+      h = nh
       canvas.width = w
       canvas.height = h
       const off = document.createElement('canvas')
       off.width = w
       off.height = h
-      const o = off.getContext('2d')!
+      const o = off.getContext('2d', { willReadFrequently: true })!
       const family = getComputedStyle(wrap).fontFamily
       let size = h * 1.22
       o.font = `600 ${size}px ${family}`
@@ -147,14 +153,26 @@ export default function FooterWord() {
     zone.addEventListener('pointermove', onMove as EventListener)
     zone.addEventListener('pointerleave', onLeave)
 
-    build()
-    const ro = new ResizeObserver(() => build())
-    ro.observe(wrap)
+    // build once the footer is within a screen and a half, then on resize
+    const ro = new ResizeObserver(() => {
+      if (built) build()
+    })
+    const near = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return
+        near.disconnect()
+        build()
+        ro.observe(wrap)
+      },
+      { rootMargin: '150% 0px' },
+    )
+    near.observe(wrap)
 
     return () => {
       running = false
       cancelAnimationFrame(raf)
       io.disconnect()
+      near.disconnect()
       ro.disconnect()
       zone.removeEventListener('pointermove', onMove as EventListener)
       zone.removeEventListener('pointerleave', onLeave)

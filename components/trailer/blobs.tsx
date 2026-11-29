@@ -1,6 +1,6 @@
 'use client'
 
-import { motion, useScroll, useTransform } from 'framer-motion'
+import { m, useScroll, useTransform } from 'framer-motion'
 import { useRef } from 'react'
 
 /*
@@ -37,7 +37,7 @@ export default function Blobs({ tone = 'paper' }: { tone?: 'paper' | 'night' }) 
   return (
     <div ref={box} className={`t-blobs ${tone}`} aria-hidden="true">
       {SETS[tone].map((b, i) => (
-        <motion.i
+        <m.i
           key={i}
           style={{
             left: b.x,
@@ -49,7 +49,7 @@ export default function Blobs({ tone = 'paper' }: { tone?: 'paper' | 'night' }) 
           }}
         >
           <span style={{ background: `radial-gradient(closest-side, ${b.c}, transparent)`, animationDelay: `${i * -6}s` }} />
-        </motion.i>
+        </m.i>
       ))}
     </div>
   )

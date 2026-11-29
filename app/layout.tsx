@@ -27,9 +27,9 @@ export const metadata: Metadata = {
   description: "A Windows app for clinics that times how a client types and moves the cursor during PHQ-9, GAD-7 and 12 written prompts, and flags slowing or agitation for the clinician to review.",
   keywords: ["clinical screening", "psychomotor", "PHQ-9", "GAD-7", "decision support", "healthcare"],
   icons: {
-    icon: '/psyclick-icon.png',
-    apple: '/psyclick-icon.png',
-    shortcut: '/psyclick-icon.png',
+    icon: '/icon-32.png',
+    apple: '/apple-icon.png',
+    shortcut: '/icon-32.png',
   },
 }
 

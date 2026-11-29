@@ -1,6 +1,6 @@
 'use client'
 
-import { motion, useMotionValueEvent, useScroll, useSpring, useTransform } from 'framer-motion'
+import { m, useMotionValueEvent, useScroll, useSpring, useTransform } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
 
 import { ANSWER, FLIGHT, PAUSE_INDEX, TASK_T, keyX } from '@/lib/session-sample'
@@ -39,12 +39,19 @@ export default function Keys() {
     },
   })
 
+  // the 2 MB of frames load once the reader starts scrolling (or lands past
+  // the hero), so a visitor who only reads the first screen never pays for them;
+  // a reload part-way down the page counts as scrolled
   useEffect(() => {
-    const el = section.current
-    if (!el) return
-    const io = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: '200% 0px' })
-    io.observe(el)
-    return () => io.disconnect()
+    const check = () => {
+      if (window.scrollY > window.innerHeight * 0.1) {
+        setNear(true)
+        window.removeEventListener('scroll', check)
+      }
+    }
+    check()
+    window.addEventListener('scroll', check, { passive: true })
+    return () => window.removeEventListener('scroll', check)
   }, [])
 
   const { scrollYProgress: p } = useScroll({ target: section, offset: ['start start', 'end end'] })
@@ -78,12 +85,12 @@ export default function Keys() {
         </div>
         <div className="t-guides" aria-hidden="true" />
         <div className="wrap t-keys-copy">
-          <motion.div className="t-keys-head" style={{ opacity: headO, y: headY }}>
+          <m.div className="t-keys-head" style={{ opacity: headO, y: headY }}>
             <h2 id="session-h" className="t-h2">
               Every key, timed to the millisecond.
             </h2>
             <p>When each key goes down and comes up. Never what the words mean.</p>
-          </motion.div>
+          </m.div>
 
           <div className={`t-since${inPause || typed > PAUSE_INDEX ? ' amber' : ''}`} aria-hidden="true">
             <p className="t-since-h">{typed > PAUSE_INDEX ? 'Pause before “fine”' : inPause ? 'Waiting for the next key' : 'Since the last key'}</p>

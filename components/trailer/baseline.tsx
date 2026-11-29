@@ -1,6 +1,6 @@
 'use client'
 
-import { motion, useMotionValueEvent, useScroll, useTransform } from 'framer-motion'
+import { m, useMotionValueEvent, useScroll, useTransform } from 'framer-motion'
 import { Check, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 
@@ -137,23 +137,23 @@ export default function Baseline() {
             </div>
           </div>
           <div className="t-bl-stage">
-            <motion.div className="t-bl-obj" style={{ rotateX: rotX, rotateZ: rotZ, scale: sc }}>
-              <motion.div className="t-bl-card" style={{ y: topY }}>
+            <m.div className="t-bl-obj" style={{ rotateX: rotX, rotateZ: rotZ, scale: sc }}>
+              <m.div className="t-bl-card" style={{ y: topY }}>
                 <p className="t-bl-h">
                   Warm-up <span>mean {WARMUP_MEAN} ms</span>
                 </p>
                 <Trace times={WARMUP_T} gaps={WARMUP_FLIGHT} shown={warm} />
-              </motion.div>
-              <motion.div className="t-bl-card task" style={{ y: botY, z: botZ }}>
+              </m.div>
+              <m.div className="t-bl-card task" style={{ y: botY, z: botZ }}>
                 <p className="t-bl-h">
                   The answer <span>mean {TASK_MEAN} ms</span>
                 </p>
                 <Loupe>
                   <Trace times={TASK_T} gaps={FLIGHT} shown={task} task />
                 </Loupe>
-              </motion.div>
-              <motion.i className="t-bl-play" style={{ left: playX, opacity: playO }} aria-hidden="true" />
-            </motion.div>
+              </m.div>
+              <m.i className="t-bl-play" style={{ left: playX, opacity: playO }} aria-hidden="true" />
+            </m.div>
             <p className="t-hint">Hover the answer to read each gap</p>
           </div>
         </div>

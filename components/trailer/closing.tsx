@@ -68,7 +68,7 @@ export default function Closing() {
       <div className="wrap t-foot-cols">
         <div className="t-foot-brand">
           <p className="brand">
-            <img src="/psyclick-icon.webp" alt="" width={28} height={28} />
+            <img src="/psyclick-mark.webp" alt="" width={28} height={28} />
             PsyClick
           </p>
           <p>Typing-rhythm screening for mental health clinics. Clinical decision support, not a diagnostic tool.</p>

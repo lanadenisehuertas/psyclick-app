@@ -1,6 +1,6 @@
 'use client'
 
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { CURSOR_D, DWELL, FLIGHT, PAUSE_INDEX, keyX } from '@/lib/session-sample'
 
 /*
@@ -42,7 +42,7 @@ export default function AlgoVisual({ step }: { step: number }) {
       {step === 0 && (
         <>
           <Marks />
-          <motion.g {...fade}>
+          <m.g {...fade}>
             {KX.map((x, i) => (
               <text key={i} x={x} y={BASE + 22} className="av-tick mono">
                 {i % 3 === 0 ? `${Math.round(FLIGHT.slice(0, i + 1).reduce((a, b) => a + b, 0))}` : ''}
@@ -51,14 +51,14 @@ export default function AlgoVisual({ step }: { step: number }) {
             <text x="12" y="20" className="av-label mono" textAnchor="start">
               key down / up, in ms
             </text>
-          </motion.g>
+          </m.g>
         </>
       )}
 
       {step === 1 && (
         <g transform={`translate(0 10) scale(${W / 900} 1.1)`}>
           <path className="av-raw" d={JITTER} vectorEffect="non-scaling-stroke" />
-          <motion.path
+          <m.path
             className="av-smooth"
             d={CURSOR_D}
             vectorEffect="non-scaling-stroke"
@@ -72,7 +72,7 @@ export default function AlgoVisual({ step }: { step: number }) {
       {step === 2 && (
         <>
           <Marks />
-          <motion.g {...fade} className="av-ann">
+          <m.g {...fade} className="av-ann">
             <path d={`M${KX[F - 1]},${BASE + 8} v5 H${KX[F]} v-5`} />
             <text x={(KX[F - 1] + KX[F]) / 2} y={BASE + 30} className="mono">
               interval
@@ -84,7 +84,7 @@ export default function AlgoVisual({ step }: { step: number }) {
             <text x="12" y="20" className="av-label mono" textAnchor="start">
               8 measures · interval, hold, speed, errors, pauses, cursor speed, jerk, path entropy
             </text>
-          </motion.g>
+          </m.g>
         </>
       )}
 
@@ -98,19 +98,19 @@ export default function AlgoVisual({ step }: { step: number }) {
               warm-up rhythm · interval {WARM} ms
             </text>
           </g>
-          <motion.g {...fade}>
+          <m.g {...fade}>
             <Marks />
             <text x={W - 12} y={BASE + 24} className="av-label mono" textAnchor="end">
               this answer · 168 ms, +38%
             </text>
-          </motion.g>
+          </m.g>
         </>
       )}
 
       {step === 4 && (
         <g transform="translate(24 70)">
           <rect className="av-track" width={W - 48} height="14" rx="7" />
-          <motion.rect
+          <m.rect
             className="av-fill"
             height="14"
             rx="7"
@@ -146,7 +146,7 @@ export default function AlgoVisual({ step }: { step: number }) {
                 {l}
               </text>
               <rect className="av-track" width={W - 48} height="14" rx="7" />
-              <motion.rect
+              <m.rect
                 className={`av-fill ${c}`}
                 height="14"
                 rx="7"
@@ -162,7 +162,7 @@ export default function AlgoVisual({ step }: { step: number }) {
       {step === 6 && (
         <g transform="translate(24 40)">
           {['No concerns', 'Follow up', 'Review now', 'Repeat session'].map((l, i) => (
-            <motion.g
+            <m.g
               key={l}
               initial={{ opacity: 0.35 }}
               animate={{ opacity: i === 1 ? 1 : 0.35 }}
@@ -173,7 +173,7 @@ export default function AlgoVisual({ step }: { step: number }) {
               <text x={((W - 48) / 4 - 10) / 2} y="25" className="av-flag-t">
                 {l}
               </text>
-            </motion.g>
+            </m.g>
           ))}
           <text y="100" className="mono av-label" textAnchor="start">
             pattern: psychomotor slowing
@@ -186,7 +186,7 @@ export default function AlgoVisual({ step }: { step: number }) {
           {Array.from({ length: 71 }, (_, i) => (
             <circle key={i} cx={(i % 24) * ((W - 48) / 23)} cy={Math.floor(i / 24) * 22} r="5" className="av-dot" />
           ))}
-          <motion.circle
+          <m.circle
             cx={W - 48 + 2}
             cy={66}
             r="8"

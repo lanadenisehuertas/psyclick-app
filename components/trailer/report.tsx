@@ -1,6 +1,6 @@
 'use client'
 
-import { motion, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform } from 'framer-motion'
+import { m, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform } from 'framer-motion'
 import { useLenis } from 'lenis/react'
 import {
   Activity,
@@ -277,7 +277,7 @@ function ReportWindow({ f, active, y, panels }: { f: Flag; active: number; y: Re
     <div className={`ar tone-${f.id}`}>
       <aside className="ar-side">
         <p className="ar-brand">
-          <img src="/psyclick-icon.webp" alt="" width={22} height={22} />
+          <img src="/psyclick-mark.webp" alt="" width={22} height={22} />
           PsyClick
         </p>
         <span>
@@ -302,7 +302,7 @@ function ReportWindow({ f, active, y, panels }: { f: Flag; active: number; y: Re
           <em>Illustrative data</em>
         </div>
         <div className="ar-view">
-          <motion.div className="ar-scroll" style={{ y }}>
+          <m.div className="ar-scroll" style={{ y }}>
             <section ref={set(0)} className={on(0)}>
               <div className="ar-head">
                 <div>
@@ -406,7 +406,7 @@ function ReportWindow({ f, active, y, panels }: { f: Flag; active: number; y: Re
                 ))}
               </ol>
             </section>
-          </motion.div>
+          </m.div>
         </div>
       </div>
     </div>
@@ -530,8 +530,8 @@ export default function Report() {
               ))}
             </div>
           </div>
-          <motion.div className="t-mon-stage" style={{ rotateX: rotX, scale: sc }}>
-            <motion.div
+          <m.div className="t-mon-stage" style={{ rotateX: rotX, scale: sc }}>
+            <m.div
               className="monitor t-monitor"
               style={{ rotateY: rotY }}
               role="img"
@@ -546,8 +546,8 @@ export default function Report() {
               <p key={active} className="t-key" aria-hidden="true">
                 {CHAPTERS[active].key}
               </p>
-            </motion.div>
-          </motion.div>
+            </m.div>
+          </m.div>
         </div>
       </div>
     </section>

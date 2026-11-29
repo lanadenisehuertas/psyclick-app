@@ -1,6 +1,6 @@
 'use client'
 
-import { motion, useInView, useMotionValueEvent, useScroll, useTransform } from 'framer-motion'
+import { m, useInView, useMotionValueEvent, useScroll, useTransform } from 'framer-motion'
 import { useRef, useState } from 'react'
 
 import Blobs from './blobs'
@@ -107,7 +107,7 @@ export default function Evidence() {
         </div>
 
         <div className="t-ev-grid" ref={grid}>
-          <motion.div className="t-ev-card t-ev-dev" ref={chart} {...rise}>
+          <m.div className="t-ev-card t-ev-dev" ref={chart} {...rise}>
             <p className="t-ev-k">Four keyboard and mouse setups</p>
             <h3 className="t-ev-h">Any keyboard gives the same reading.</h3>
             <p className="t-ev-big">
@@ -124,26 +124,26 @@ export default function Evidence() {
             </div>
             <Bars target={chart} />
             <p className="t-ev-src">Variance of the change score per setup · 89.4–90.1% removed · Levene’s p &gt; .05 after correction</p>
-          </motion.div>
+          </m.div>
 
-          <motion.div className="t-ev-card t-ev-base" ref={base} {...rise} transition={{ delay: 0.08 }}>
+          <m.div className="t-ev-card t-ev-base" ref={base} {...rise} transition={{ delay: 0.08 }}>
             <p className="t-ev-k">Personal baseline</p>
             <h3 className="t-ev-h">Learns the person in one sitting.</h3>
             <svg className="t-conv" viewBox="0 0 384 128" aria-hidden="true">
-              <motion.rect className="zone" x={BX(26)} y="8" width={BX(40) - BX(26)} height="112" rx="8" style={{ opacity: settle }} />
+              <m.rect className="zone" x={BX(26)} y="8" width={BX(40) - BX(26)} height="112" rx="8" style={{ opacity: settle }} />
               <line className="axis" x1="12" x2="372" y1={BY(50)} y2={BY(50)} />
-              <motion.path d={BASE_D} style={{ pathLength: draw }} />
-              <motion.text className="lab" x={BX(27) + 8} y="24" style={{ opacity: settle }}>
+              <m.path d={BASE_D} style={{ pathLength: draw }} />
+              <m.text className="lab" x={BX(27) + 8} y="24" style={{ opacity: settle }}>
                 settled
-              </motion.text>
+              </m.text>
             </svg>
             <p className="t-ev-fig">
               <b>25–30</b> short typing windows until it settles
             </p>
             <p className="t-ev-sub">Kept as 72 numbers, under 600 bytes, and updated in the same time however long the session runs.</p>
-          </motion.div>
+          </m.div>
 
-          <motion.div className="t-ev-card t-ev-topics" {...rise} transition={{ delay: 0.12 }}>
+          <m.div className="t-ev-card t-ev-topics" {...rise} transition={{ delay: 0.12 }}>
             <p className="t-ev-k">Emotional prompts, 4 topics</p>
             <h3 className="t-ev-h">The prompts move behaviour in every topic.</h3>
             <ul className="t-topics">
@@ -158,9 +158,9 @@ export default function Evidence() {
               ))}
             </ul>
             <p className="t-ev-sub">of sessions crossed the person’s own threshold, so the task does what it is for in about 9 of 10 sessions.</p>
-          </motion.div>
+          </m.div>
 
-          <motion.div className="t-ev-card t-ev-people" {...rise}>
+          <m.div className="t-ev-card t-ev-people" {...rise}>
             <p className="t-ev-k">Who took part</p>
             <p className="t-ev-big sm">
               <Odometer value={live ? '105' : '000'} />
@@ -174,9 +174,9 @@ export default function Evidence() {
             <p className="t-ev-sub">
               plus <b className="amber">15 sessions in a clinic</b> with a licensed psychologist, who called it “very helpful to a clinician”.
             </p>
-          </motion.div>
+          </m.div>
 
-          <motion.div className="t-ev-card t-ev-iso" {...rise} transition={{ delay: 0.08 }}>
+          <m.div className="t-ev-card t-ev-iso" {...rise} transition={{ delay: 0.08 }}>
             <p className="t-ev-k">Software quality, ISO/IEC 25010</p>
             <p className="t-ev-big sm">
               <Odometer value={live ? '4.64' : '0.00'} />
@@ -193,9 +193,9 @@ export default function Evidence() {
                 </li>
               ))}
             </ul>
-          </motion.div>
+          </m.div>
 
-          <motion.div className="t-ev-card t-ev-open" {...rise} transition={{ delay: 0.16 }}>
+          <m.div className="t-ev-card t-ev-open" {...rise} transition={{ delay: 0.16 }}>
             <p className="t-ev-k">How a flag is reached</p>
             <h3 className="t-ev-h">No black box.</h3>
             <p className="t-formula" aria-label="T squared equals delta x transposed, times S inverse, times delta x">
@@ -205,7 +205,7 @@ export default function Evidence() {
               One distance from the person’s own warm-up, across eight timing features. Every flag traces back to them, and it all runs offline on the
               clinic computer.
             </p>
-          </motion.div>
+          </m.div>
         </div>
 
         <p className="t-ev-limit">

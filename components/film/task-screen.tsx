@@ -14,7 +14,7 @@ export default function TaskScreen({ typed }: { typed: number }) {
   return (
     <div className="ts">
       <div className="ts-bar">
-        <img src="/psyclick-icon.webp" alt="" width={18} height={18} />
+        <img src="/psyclick-mark.webp" alt="" width={18} height={18} />
         <b>PsyClick</b>
         <span>Emotional response task</span>
         <span className="ts-rec">

@@ -1,6 +1,6 @@
 'use client'
 
-import { animate, motion, useMotionValue, useScroll, useSpring, useTransform } from 'framer-motion'
+import { animate, m, useMotionValue, useScroll, useSpring, useTransform } from 'framer-motion'
 import { ArrowDown, Download } from 'lucide-react'
 import { Fragment, useEffect, useRef, useState } from 'react'
 
@@ -8,7 +8,7 @@ import { LAPTOP } from '@/components/device-meta'
 import { INSTALLER } from '@/lib/installer'
 import { ANSWER, DWELL, FLIGHT, PAUSE_INDEX } from '@/lib/session-sample'
 import TaskScreen from '@/components/film/task-screen'
-import { loadOrder, useFrames } from '@/components/film/frames'
+import { useFrames } from '@/components/film/frames'
 import { Odometer } from './odometer'
 
 /*
@@ -22,7 +22,9 @@ import { Odometer } from './odometer'
 
 const LAST = LAPTOP.frames - 1
 const src = (i: number) => `/art/laptop/f${String(i).padStart(3, '0')}.webp`
-const ORDER = loadOrder(LAPTOP.frames, [0, LAST])
+// the opening only needs enough poses to read as motion: every 2nd frame,
+// every 3rd on phones; nothing else ever shows the in-between frames
+const openOrder = (step: number) => [0, LAST, ...Array.from({ length: LAST }, (_, i) => i).filter((i) => i > 0 && i % step === 0)]
 const DISPLAY_W = 800
 const WORDS = ['Typing-rhythm', 'screening', 'for', 'mental', 'health', 'clinics.']
 
@@ -36,11 +38,12 @@ export default function Hero() {
   const [open, setOpen] = useState(false)
   const [typed, setTyped] = useState(0)
   const [scale, setScale] = useState(0.6)
+  const [order] = useState(() => openOrder(typeof window !== 'undefined' && window.innerWidth <= 640 ? 3 : 2))
 
   const { canvas, draw, ready } = useFrames({
     count: LAPTOP.frames,
     src,
-    order: ORDER,
+    order,
     active: true,
     paint: (ctx, img, i, W, H) => {
       const [cx, by, bw] = LAPTOP.base[i]
@@ -85,8 +88,8 @@ export default function Hero() {
     }
     const wait = window.setInterval(() => {
       draw(0)
-      const all = Array.from({ length: LAPTOP.frames }, (_, i) => i).every(ready)
-      if (all || (performance.now() - t0 > 2500 && ready(0) && ready(LAST))) {
+      const all = order.every(ready)
+      if (all || (performance.now() - t0 > 4000 && ready(0) && ready(LAST))) {
         window.clearInterval(wait)
         window.setTimeout(go, 500)
       }
@@ -161,7 +164,7 @@ export default function Hero() {
     <section ref={section} id="top" className="t-hero" onPointerMove={onMove} aria-labelledby="hero-h">
       <div className="t-hero-stick">
         <div className="t-horizon" aria-hidden="true" />
-        <motion.div className="wrap t-hero-head" style={{ y: headY, opacity: headO }}>
+        <m.div className="wrap t-hero-head" style={{ y: headY, opacity: headO }}>
           <h1 id="hero-h" className="t-display">
             {WORDS.map((w, i) => (
               <Fragment key={w}>
@@ -184,10 +187,10 @@ export default function Hero() {
               Watch a session <ArrowDown size={16} aria-hidden="true" />
             </a>
           </div>
-        </motion.div>
+        </m.div>
 
         <div className="t-hero-stage">
-          <motion.div className="t-lap-wrap" style={{ scale: lapS, y: lapY, rotateX: lapRX, rotateY: lapRY }}>
+          <m.div className="t-lap-wrap" style={{ scale: lapS, y: lapY, rotateX: lapRX, rotateY: lapRY }}>
             <div
               className="laptop t-laptop"
               role="img"
@@ -206,9 +209,9 @@ export default function Hero() {
                 </div>
               </div>
             </div>
-          </motion.div>
+          </m.div>
 
-          <motion.div className="t-float t-log" style={{ x: lx, y: py, opacity: panelO }} aria-hidden="true">
+          <m.div className="t-float t-log" style={{ x: lx, y: py, opacity: panelO }} aria-hidden="true">
             <p className="t-float-h">
               <i className="t-rec" /> Event log <span>illustrative</span>
             </p>
@@ -222,18 +225,18 @@ export default function Hero() {
               ))}
               {rows.length === 0 && <li className="wait">waiting for the first key</li>}
             </ol>
-          </motion.div>
+          </m.div>
 
-          <motion.div className="t-float t-gap" style={{ x: rx, y: py, opacity: panelO }} aria-hidden="true">
+          <m.div className="t-float t-gap" style={{ x: rx, y: py, opacity: panelO }} aria-hidden="true">
             <p className="t-float-h">Longest pause</p>
             <p className={`t-gap-v${longest >= 900 ? ' amber' : ''}`}>
               <Odometer value={(longest / 1000).toFixed(2)} />
               <small>s</small>
             </p>
             <p className="t-gap-n">{longest >= 900 ? 'before “fine”, prompt 9' : `${typed} of ${ANSWER.length} keys`}</p>
-          </motion.div>
+          </m.div>
         </div>
-        <motion.div className="t-night-cover" style={{ opacity: night }} aria-hidden="true" />
+        <m.div className="t-night-cover" style={{ opacity: night }} aria-hidden="true" />
       </div>
     </section>
   )

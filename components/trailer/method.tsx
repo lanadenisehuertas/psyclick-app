@@ -1,6 +1,6 @@
 'use client'
 
-import { motion, useMotionValueEvent, useScroll } from 'framer-motion'
+import { m, useMotionValueEvent, useScroll } from 'framer-motion'
 import { Activity, BarChart3, Brain, Database, HeartPulse, MousePointer2, ShieldCheck, Users } from 'lucide-react'
 import { useRef, useState } from 'react'
 
@@ -71,7 +71,7 @@ export default function Method() {
             </div>
             <div className="algo-tl">
               <div className="algo-track" aria-hidden="true">
-                <motion.i animate={{ scaleX: active / 7 }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }} />
+                <m.i animate={{ scaleX: active / 7 }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }} />
               </div>
               <ol className="algo-steps" aria-label="Algorithm steps">
                 {ALGORITHM_STEPS.map((s, i) => {

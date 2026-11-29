@@ -70,18 +70,25 @@ export function useFrames({
       img.decoding = 'async'
       const done = () => {
         if (!alive) return
+        frames.current[i] = img
         draw(want.current)
         pump()
       }
-      img.onload = done
+      // decode off the main thread before the canvas may draw it
+      img.onload = () => img.decode().then(done, done)
       img.onerror = done
       img.src = src(i)
-      frames.current[i] = img
       pending.push(img)
     }
-    for (let k = 0; k < parallel; k++) pump()
+    // frames wait for the page itself (scripts, fonts, poster) to finish loading
+    const start = () => {
+      for (let k = 0; k < parallel; k++) pump()
+    }
+    if (document.readyState === 'complete') start()
+    else window.addEventListener('load', start, { once: true })
     return () => {
       alive = false
+      window.removeEventListener('load', start)
       pending.forEach((img) => {
         if (img) img.onload = img.onerror = null
       })

@@ -1,6 +1,6 @@
 'use client'
 
-import { MotionConfig } from 'framer-motion'
+import { LazyMotion, MotionConfig } from 'framer-motion'
 import { ReactLenis } from 'lenis/react'
 import { Download, Menu, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
@@ -25,6 +25,8 @@ import Report from './report'
  * Scroll-scrubbed scenes run whatever the OS motion setting, because the
  * reader drives them; the only autoplay is the hero's typing.
  */
+
+const loadFeatures = () => import('./motion-features').then((r) => r.default)
 
 const LINKS = [
   ['How it works', '#session'],
@@ -52,7 +54,7 @@ function Nav() {
       </a>
       <div className="t-nav-pill">
         <a className="brand" href="#top" aria-label="PsyClick, back to top">
-          <img src="/psyclick-icon.webp" alt="" width={26} height={26} />
+          <img src="/psyclick-mark.webp" alt="" width={26} height={26} />
           PsyClick
         </a>
         <nav className={`nav-links${open ? ' open' : ''}`} aria-label="Sections">
@@ -79,6 +81,7 @@ export default function Trailer() {
   }, [])
   return (
     <ReactLenis root options={{ lerp: 0.1, smoothWheel: true, anchors: { offset: -80 } }}>
+      <LazyMotion features={loadFeatures}>
       <MotionConfig reducedMotion="never">
         <div className="film trailer">
           <Nav />
@@ -110,6 +113,7 @@ export default function Trailer() {
           </div>
         </div>
       </MotionConfig>
+      </LazyMotion>
     </ReactLenis>
   )
 }

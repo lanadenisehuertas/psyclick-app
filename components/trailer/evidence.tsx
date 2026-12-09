@@ -96,7 +96,7 @@ export default function Evidence() {
           </h2>
           <div className="t-ev-lede">
             <p className="t-ev-gap">
-              2–3<small>per 100,000</small>
+              2 to 3<small>per 100,000</small>
             </p>
             <p>
               Psychologists and psychiatrists in the Philippines: about 2,100 for 110 million people. Questionnaires can be answered to look fine,
@@ -123,7 +123,7 @@ export default function Evidence() {
               <span className="post">After</span>
             </div>
             <Bars target={chart} />
-            <p className="t-ev-src">Variance of the change score per setup · 89.4–90.1% removed · Levene’s p &gt; .05 after correction</p>
+            <p className="t-ev-src">Variance of the change score per setup · 89.4 to 90.1% removed · Levene’s p &gt; .05 after correction</p>
           </m.div>
 
           <m.div className="t-ev-card t-ev-base" ref={base} {...rise} transition={{ delay: 0.08 }}>
@@ -138,7 +138,7 @@ export default function Evidence() {
               </m.text>
             </svg>
             <p className="t-ev-fig">
-              <b>25–30</b> short typing windows until it settles
+              <b>25 to 30</b> short typing windows until it settles
             </p>
             <p className="t-ev-sub">Kept as 72 numbers, under 600 bytes, and updated in the same time however long the session runs.</p>
           </m.div>

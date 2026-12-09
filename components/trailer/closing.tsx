@@ -89,7 +89,7 @@ export default function Closing() {
             </li>
           ))}
         </ul>
-        <p className="t-close-note">Clinical decision support, not a diagnostic tool. Use requires clinic or research authorization.</p>
+        <p className="t-close-note">PsyClick supports a clinician’s judgement and does not diagnose. Use requires clinic or research authorization.</p>
       </div>
 
       <div className="wrap t-foot-cols">

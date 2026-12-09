@@ -50,7 +50,7 @@ export default function Closing() {
             <Download size={20} aria-hidden="true" /> Download for Windows
           </a>
           <p className="t-close-note">
-            Opens “{INSTALLER.file}” on {INSTALLER.host}. If Windows SmartScreen warns, choose More info, then Run anyway. Use requires clinic or
+            Downloads “{INSTALLER.file}” from {INSTALLER.host}. If Windows SmartScreen warns, choose More info, then Run anyway. Use requires clinic or
             research authorization.
           </p>
         </div>

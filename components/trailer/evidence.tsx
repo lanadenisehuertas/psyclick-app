@@ -10,8 +10,8 @@ import { Odometer } from './odometer'
  * The thesis study, told as what the team set out to fix and what they
  * measured. Figures are from the PsyClick thesis (FEU Institute of
  * Technology, 2026). Each card pairs one number with what it means; the
- * charts move with the scroll. Agreement with clinicians was not measured and
- * the page says so.
+ * charts move with the scroll. Agreement with the clinician was moderate
+ * (Cohen's kappa 0.466, 15 sessions) and the page says so.
  */
 
 const SETUPS = [
@@ -209,8 +209,8 @@ export default function Evidence() {
         </div>
 
         <p className="t-ev-limit">
-          <b>A pilot.</b> Agreement between flags and blinded clinician ratings has not been measured yet, and the psychologist noted that fidgeting
-          with the mouse may affect the data. Source: the PsyClick thesis study, FEU Institute of Technology, 2026.
+          <b>A pilot.</b> Across the 15 clinical sessions, flags agreed moderately with the clinician’s ratings (Cohen’s kappa 0.466), so PsyClick supports the
+          clinician and never decides. The psychologist also noted that fidgeting with the mouse may affect the data. Source: the PsyClick thesis study, FEU Institute of Technology, 2026.
         </p>
       </div>
     </section>

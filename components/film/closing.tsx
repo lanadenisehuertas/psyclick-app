@@ -40,8 +40,8 @@ export function Evidence() {
           </div>
         </div>
         <p className="ev-limit">
-          <b>A pilot.</b> Agreement between flags and blinded clinician ratings has not been measured yet, and the
-          psychologist noted that fidgeting with the mouse may affect the data. Source: the PsyClick thesis study, FEU
+          <b>A pilot.</b> Across the 15 clinical sessions, flags agreed moderately with the clinician’s ratings (Cohen’s
+          kappa 0.466), so PsyClick supports the clinician and never decides. The psychologist also noted that fidgeting with the mouse may affect the data. Source: the PsyClick thesis study, FEU
           Institute of Technology, 2026.
         </p>
       </div>
